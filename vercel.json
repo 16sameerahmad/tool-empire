@@ -213,6 +213,66 @@
           "permanent": true
         },
         {
+          "source": "/guides/emi-vs-flat-interest",
+          "destination": "/guides/emi-vs-flat-rate-interest/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-vs-flat-interest/",
+          "destination": "/guides/emi-vs-flat-rate-interest/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-much-house-can-i-afford",
+          "destination": "/guides/how-much-house-can-you-afford/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-much-house-can-i-afford/",
+          "destination": "/guides/how-much-house-can-you-afford/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-to-choose-emi-tenure",
+          "destination": "/guides/how-to-choose-emi-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-to-choose-emi-tenure/",
+          "destination": "/guides/how-to-choose-emi-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/password-entropy-explained",
+          "destination": "/guides/password-entropy-and-security-guide/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/password-entropy-explained/",
+          "destination": "/guides/password-entropy-and-security-guide/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/photo-and-signature-size-guide",
+          "destination": "/guides/photo-and-signature-size-guide-for-govt-exams/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/photo-and-signature-size-guide/",
+          "destination": "/guides/photo-and-signature-size-guide-for-govt-exams/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/sgpa-to-cgpa",
+          "destination": "/calculators/sgpa-to-cgpa/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/sgpa-to-cgpa/",
+          "destination": "/calculators/sgpa-to-cgpa/",
+          "permanent": true
+        },
+        {
           "source": "/:path*",
           "has": [
                 {

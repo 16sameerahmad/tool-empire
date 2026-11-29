@@ -1,5 +1,41 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { parsePageRanges } from "./logic";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("convertHeic timeout guard", () => {
+  it("rejects instead of hanging forever when the decoder never settles", async () => {
+    const { convertHeic } = await import("./logic");
+    // heic2any 0.0.4's promise never settles on some real HEIC files (29 Nov 2026).
+    vi.stubGlobal("window", {
+      heic2any: () => new Promise<Blob>(() => {}),
+    });
+    await expect(
+      convertHeic(new Blob(["fake-heic"]), { timeoutMs: 50 })
+    ).rejects.toThrow(/timed out after 0 seconds|timed out after 1 second/);
+  });
+
+  it("returns the first blob when the decoder resolves with an array", async () => {
+    const { convertHeic } = await import("./logic");
+    const first = new Blob(["jpeg-1"]);
+    const second = new Blob(["jpeg-2"]);
+    vi.stubGlobal("window", {
+      heic2any: () => Promise.resolve([first, second]),
+    });
+    await expect(convertHeic(new Blob(["fake-heic"]))).resolves.toBe(first);
+  });
+
+  it("returns the blob directly when the decoder resolves with a single blob", async () => {
+    const { convertHeic } = await import("./logic");
+    const only = new Blob(["jpeg-only"]);
+    vi.stubGlobal("window", {
+      heic2any: () => Promise.resolve(only),
+    });
+    await expect(convertHeic(new Blob(["fake-heic"]))).resolves.toBe(only);
+  });
+});
 
 describe("parsePageRanges", () => {
   it("returns all pages when range is empty", () => {

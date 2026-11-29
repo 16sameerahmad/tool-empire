@@ -123,13 +123,40 @@ export async function convertImage(
 }
 
 /**
+ * Race a promise against a timeout so a hung async step (stalled CDN fetch,
+ * a decoder worker that never settles) rejects with a clear error instead of
+ * hanging the caller forever. The timer is cleared as soon as either side
+ * settles; a late rejection from the original promise is swallowed so it
+ * never surfaces as an unhandled rejection.
+ */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  // Mark the original promise handled so a late rejection is not unhandled.
+  promise.catch(() => {});
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
+}
+
+/**
  * Convert HEIC / HEIF file to JPEG or PNG directly in browser using heic2any.
+ *
+ * Timeout guard (29 Nov 2026): heic2any 0.0.4's decode promise never settles
+ * on some real HEIC files (reproduced in two browsers with the 718 KB
+ * libheif sample — button stuck on "Converting..." for 2m45s+ with no error).
+ * Both the engine load and the decode are now raced against a timeout so the
+ * panel's try/catch/finally can show an error and reset the button instead
+ * of hanging forever. A timeout does NOT mean the file is invalid — it means
+ * the decoder stalled; the user can retry or use a smaller file.
  */
 export async function convertHeic(
   file: File | Blob,
-  options: { format?: "jpeg" | "png"; quality?: number } = {}
+  options: { format?: "jpeg" | "png"; quality?: number; timeoutMs?: number } = {}
 ): Promise<Blob> {
-  const { format = "jpeg", quality = 0.9 } = options;
+  const { format = "jpeg", quality = 0.9, timeoutMs = 60000 } = options;
 
   if (typeof window === "undefined") {
     throw new Error("HEIC conversion requires browser environment");
@@ -137,13 +164,17 @@ export async function convertHeic(
 
   // Load heic2any from cdnjs if not already present
   if (!(window as unknown as { heic2any?: unknown }).heic2any) {
-    await new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Failed to load HEIC converter engine"));
-      document.head.appendChild(script);
-    });
+    await withTimeout(
+      new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Failed to load HEIC converter engine"));
+        document.head.appendChild(script);
+      }),
+      30000,
+      "Failed to load HEIC converter engine (timed out after 30 seconds — check your connection and try again)"
+    );
   }
 
   const heic2any = (window as unknown as {
@@ -151,11 +182,15 @@ export async function convertHeic(
   }).heic2any;
 
   const toType = format === "png" ? "image/png" : "image/jpeg";
-  const result = await heic2any({
-    blob: file,
-    toType,
-    quality: format === "png" ? undefined : quality,
-  });
+  const result = await withTimeout(
+    heic2any({
+      blob: file,
+      toType,
+      quality: format === "png" ? undefined : quality,
+    }),
+    timeoutMs,
+    `HEIC conversion timed out after ${Math.round(timeoutMs / 1000)} seconds — the decoder stalled on this file. Please try again, or use a smaller file.`
+  );
 
   return Array.isArray(result) ? result[0] : result;
 }

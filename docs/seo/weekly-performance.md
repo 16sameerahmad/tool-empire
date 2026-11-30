@@ -372,3 +372,60 @@ insufficient data — no fresh GSC paste.
 2. Next weekly run: continue the AP-M15 FAQ thread — rotate-pdf (4
    FAQs) is the next thinnest PDF-family page; attempt a verified
    repro for H5 (ToolPanel state resets) if time allows.
+
+## Week of 2026-11-30 — Weekly run (post-campaign)
+
+### Measured facts (this run)
+
+- Calc spot-checks ✓ (EMI ₹100,000@12%/12mo = 8,884.88 / BMI
+  70kg/175cm = 22.9 / Age 2000-01-01 = 26y on 2026-11-30; formulas
+  verified in `src/tools/emi|bmi|age/logic.ts`).
+- 7/7 sampled real routes → 200 on tulyro.online after trailing-slash
+  redirect (EMI, BMI, Age, attendance, rotate-pdf, merge-pdf,
+  pdf-to-jpg); homepage + affordability guide + sitemap.xml also 200.
+  Live sitemap 96 URLs (unchanged).
+- Live security headers ✓ (enforcing CSP, HSTS, XFO DENY, nosniff,
+  Referrer-Policy, Permissions-Policy). Secrets clean. `npm audit`
+  still 403-blocked by egress proxy (S6, open since 14 Oct).
+- Fix landed: image-compressor FAQs 4 → 9 + false "WebAssembly &
+  Canvas" claim removed (content intro + ToolPanel badge) + UPSC/SSC
+  FAQ corrected to name the real preset buttons (commit ef3ef74).
+  Gates all green: `tsc --noEmit` ✓, `eslint .` ✓ (0 errors, 9
+  pre-existing warnings), vitest 186/186 ✓ (up from 183/183 on
+  23 Nov), `next build` ✓. Live verified after deploy: new FAQs
+  present in page HTML, 0× "WebAssembly" left on the page.
+- Competitor re-sweep: "compress image to 20kb" SERP top 5 are
+  imageedit.in, sahiupload.com, photoresizer.in, tools.raahupsc.com,
+  dev.to/WebToolsHub — all show batch upload (up to 30 images, ZIP),
+  HEIC support, clipboard paste, worked examples + exam tables.
+  Tulyro is not in the top 5 for this query (verified-public);
+  our page is single-file, JPG-only output, no batch. Whether any of
+  this moves rankings is unproven until GSC shows impressions
+  (correlation-only). **GSC data pending** — no week-over-week
+  comparison possible; last reported 14 Nov (779 imp / 5 clicks /
+  pos 55.6 / CTR 0.6%, 28d) is last-known only.
+
+### Wins / losses diagnosis (week of 2026-11-30)
+
+- Win: AP-M15 FAQ thread now covers image-compressor — the only
+  4-FAQ page left is done; the thinnest remaining pages are now
+  gst-calculator (5) and image-resizer / word-counter / text-to-
+  speech / hash-generator / base64 / invoice-generator /
+  fake-text-generator / barcode-generator / json-to-csv (6 each).
+  Note: rotate-pdf was already at 9 FAQs (29 Nov commit 797448c),
+  so the 23 Nov next action pointing at it is superseded.
+- Win: a second false-engine claim caught and fixed (same class as
+  the 29 Nov pdf-tools WebAssembly fix) — content accuracy keeps
+  improving without any tool-logic change.
+- Loss: none measured — no GSC data to show a loss.
+- Open: `npm audit` still proxy-blocked (S6); H3/H5 open; ACAO:*
+  Info re-verified as Vercel-side, harmless.
+
+### Next action (week of 2026-11-30)
+
+1. Sam-side: paste fresh GSC data when available so the next weekly
+   entry can compare real numbers (especially whether the FAQ
+   expansions earned impressions).
+2. Next weekly run: continue the AP-M15 FAQ thread — gst-calculator
+   (5 FAQs) is the next thinnest page; attempt a verified repro for
+   H5 (ToolPanel state resets) if time allows.

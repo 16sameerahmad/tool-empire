@@ -228,3 +228,47 @@ implementation-log.md + change-log.md.
   resets, needs a verified repro) remain OPEN.
 - **Fix landed this run:** merge-pdf FAQs 4 → 9 + claim fix — see
   implementation-log.md + change-log.md.
+
+## 2026-11-30 — Weekly run
+
+- **No verified functional bugs found this run.** Calc spot-checks ✓
+  (EMI ₹100,000@12%/12mo = 8,884.88 / BMI 70kg/175cm = 22.9 / Age
+  2000-01-01 = 26y on 2026-11-30; recomputed independently, formulas
+  verified in `src/tools/emi|bmi|age/logic.ts`). 7/7 sampled real
+  routes → 200 on tulyro.online after trailing-slash redirect (EMI,
+  BMI, Age, attendance, rotate-pdf, merge-pdf, pdf-to-jpg); homepage
+  + affordability guide + sitemap.xml also 200. Live sitemap 96 URLs
+  (unchanged).
+- **Security headers (live curl):** enforcing CSP + full HSTS
+  (`max-age=63072000; includeSubDomains; preload`) + X-Frame-Options
+  DENY + nosniff + Referrer-Policy + Permissions-Policy all live.
+  ACAO:* Info re-verified, still Vercel-side, harmless. Secrets
+  re-check clean (no key/secret/token values in `src/`; only benign
+  "password" mentions for the password-generator tool).
+- **`npm audit` still blocked (S6):** egress-proxy 403 `policy_denied`
+  on the audit endpoint — same as 2026-10-14/19/26, 9 Nov, 16 Nov,
+  23 Nov. Do NOT claim "no vulnerabilities" until a scan runs.
+- **Responsive code review:** no `w-screen`/100vw fixed widths found
+  in `src/`; tables use `overflow-x-auto` wrappers (ToolPanel.tsx).
+  Real-device screenshot check still pending (H2 open on that point
+  only).
+- **New finding (Low, content accuracy — FIXED this run):**
+  image-compressor claimed "WebAssembly & Canvas processing" in its
+  content intro and in the ToolPanel privacy badge, but the tool is
+  Canvas-only (`canvas.toBlob` JPEG; no WASM anywhere in its path —
+  the other WASM mentions in ToolPanel belong to remove-background
+  and mp4-to-mp3, which genuinely use WASM). Claim removed in both
+  places (commit ef3ef74). Same claim class as the 29 Nov pdf-tools
+  fix. Also fixed in the same commit: the UPSC/SSC FAQ named a
+  non-existent 'UPSC / SSC Photo' button — now names the real preset
+  buttons ('UPSC / Civil Services Photo' 40 KB, 'SSC CGL / CHSL
+  Photo' 35 KB).
+- **Note:** the 23 Nov next action named rotate-pdf as the next
+  thinnest PDF page, but rotate-pdf already reached 9 FAQs on 29 Nov
+  (commit 797448c). The actual thinnest page this run was
+  image-compressor (4 FAQs) — that is what this run fixed (4 → 9).
+- H3 (TTS voice quality, Sam-side manual) and H5 (ToolPanel state
+  resets, needs a verified repro) remain OPEN — no repro attempted
+  this run.
+- **Fix landed this run:** image-compressor FAQs 4 → 9 + WASM claim
+  fix + preset-button fix — see implementation-log.md + change-log.md.

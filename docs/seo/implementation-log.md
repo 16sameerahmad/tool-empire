@@ -172,3 +172,32 @@
   pre-existing warnings), vitest 183/183 ✓, `next build` ✓.
   Commit 5e4426d, pushed to main; Vercel auto-deploy.
 - **Live:** merge-pdf page re-checked after deploy (see weekly entry).
+
+## 2026-11-30 — image-compressor: add 5 FAQs, fix false WebAssembly claim (weekly run, AP-M15)
+
+- **Change:** `src/lib/content.ts` image-compressor block + one line in
+  `src/components/ToolPanel.tsx` (privacy badge). FAQs 4 → 9:
+  download filename (`<name>-<target>kb.jpg`, always JPG — verified
+  `download=` attr in `ImageCompressorPanel`), custom KB range
+  5–5000 + Quick KB 20/50/100/200 (verified `handleCustomKbChange`
+  / `applyQuickKb`), no-guarantee target nuance (binary search
+  quality 0.10–0.95 + dimension scales to 20%, fallback 20%/0.10 can
+  still exceed target — verified `runBinarySearchCompress`; panel
+  shows green under / amber over via `isUnderTarget`), PNG
+  transparency turns black (fresh canvas, no white fill, JPEG has no
+  alpha — verified `toBlob("image/jpeg")` path), offline + EXIF
+  stripping (Canvas-only, no `loadScript`/CDN engine in the panel —
+  verified 0 matches; re-encode drops EXIF/GPS).
+- **Claim fixes in the same commit:** "WebAssembly & Canvas"
+  → "Canvas" in the content intro and the ToolPanel badge
+  (compressor is Canvas-only; no WASM in its path). UPSC/SSC FAQ now
+  names the real preset buttons ('UPSC / Civil Services Photo'
+  40 KB, 'SSC CGL / CHSL Photo' 35 KB) instead of a non-existent
+  'UPSC / SSC Photo' button.
+- **Verification:** `tsc --noEmit` ✓, `eslint .` ✓ (0 errors, 9
+  pre-existing warnings), vitest 186/186 ✓ (up from 183/183 on
+  23 Nov — +3 from intervening commits, not this run), `next build` ✓.
+  Commit ef3ef74, pushed to main; Vercel auto-deploy.
+- **Live:** image-compressor page re-checked after deploy — HTTP 200,
+  all 5 new FAQ questions present in live HTML, 0× "WebAssembly"
+  remaining on the page.

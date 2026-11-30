@@ -221,3 +221,16 @@ Incident response: no formal plan exists; for a static site the recovery path is
 - **S5 → still INFO.** Egress proxy performs TLS interception, so the origin
   certificate's real expiry is not observable from this VM. Vercel
   auto-renews; confirmation stays Sam-side in the Vercel dashboard.
+
+## 2026-11-30 — Weekly run
+
+- **Headers (live curl, tulyro.online):** enforcing CSP + HSTS
+  (`max-age=63072000; includeSubDomains; preload`) + X-Frame-Options
+  DENY + nosniff + Referrer-Policy + Permissions-Policy all present.
+  No change from 23 Nov.
+- **Secrets:** re-check clean — no key/secret/token values in `src/`.
+- **S6 → still UNVERIFIED.** `npm audit` still fails with egress-proxy
+  403 `policy_denied` (same as 2026-10-14/19/26, 9 Nov, 16 Nov,
+  23 Nov). Do NOT claim "no vulnerabilities" until a scan runs.
+- **ACAO:* Info → re-verified.** Still present, still Vercel-side,
+  harmless. No action.

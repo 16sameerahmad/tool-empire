@@ -162,3 +162,29 @@ evidence; hypotheses stay open until reproduced or closed with evidence.
   top 4 for the generic query. GSC data pending — no week-over-week
   comparison possible; last reported 14 Nov (779 imp / 5 clicks /
   pos 55.6 / CTR 0.6%, 28d) cited as last-known only.
+
+## 2026-11-30 — Weekly run: image-compressor FAQs 4 → 9 + WASM claim fix
+
+- **What changed:** `src/lib/content.ts` (image-compressor block) +
+  `src/components/ToolPanel.tsx` (1 line). 5 new FAQs, all verified
+  against `src/tools/image-compressor/logic.ts` and
+  `ImageCompressorPanel`; false "WebAssembly & Canvas" claim removed
+  in both places (Canvas-only tool); UPSC/SSC FAQ now names the real
+  preset buttons.
+- **Tests:** `tsc --noEmit` ✓, `eslint .` ✓ (0 errors, 9 pre-existing
+  warnings), vitest 186/186 ✓, `next build` ✓. No revert needed.
+- **Deploy:** commit ef3ef74 pushed to main; Vercel auto-deploy.
+  Live verified: image-compressor HTTP 200, 5 new FAQs present,
+  0× "WebAssembly" on the page.
+- **Audit (same run):** calc spot-checks ✓ (EMI 8,884.88 / BMI 22.9 /
+  Age 26y); 7/7 sampled routes → 200 (after trailing-slash redirect);
+  live sitemap 96 URLs; headers S1–S3 live; secrets clean; `npm
+  audit` still 403-blocked (S6 open); ACAO:* Info re-verified,
+  harmless. H3/H5 remain open. Competitor re-sweep: "compress image
+  to 20kb" SERP top 5 are imageedit.in, sahiupload.com,
+  photoresizer.in, tools.raahupsc.com, dev.to/WebToolsHub — visible
+  edges vs Tulyro: batch upload (up to 30 images, ZIP), HEIC support,
+  clipboard paste, worked examples + exam tables. Tulyro not in top 5
+  for this query (verified-public). GSC data pending — no
+  week-over-week comparison possible; last reported 14 Nov (779 imp /
+  5 clicks / pos 55.6 / CTR 0.6%, 28d) cited as last-known only.

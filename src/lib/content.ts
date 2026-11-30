@@ -938,19 +938,24 @@ export const content: Record<string, ToolContent> = {
     intro: "Convert PDF pages to high-resolution JPG or PNG images, or combine multiple images into a single PDF document entirely inside your browser.",
     howTo: [
       "Select your conversion mode: PDF → Images or Images → PDF.",
-      "Upload your PDF document or choose image files (PNG, JPG, WEBP).",
-      "Click Convert and download your individual page images or combined PDF file.",
+      "Upload your PDF document or choose image files (JPG, PNG, WebP, GIF, SVG, BMP, AVIF).",
+      "For PDF → Images, rendering starts as soon as you choose the file — each page gets its own Download Page link. For Images → PDF, click 'Convert … Image(s) to PDF', then download the combined file.",
     ],
     content: [
-      "This dual PDF tool runs 100% locally on your computer or mobile device. When you convert a PDF into JPG or PNG, the document is rendered directly onto an off-screen HTML5 canvas using WebAssembly and vector rendering. No pages or document bytes are ever uploaded to an external server or saved in a remote database.",
+      "This dual PDF tool runs 100% locally on your computer or mobile device. When you convert a PDF into JPG or PNG, the document is rendered directly onto an off-screen HTML5 canvas using pdf.js. No pages or document bytes are ever uploaded to an external server or saved in a remote database.",
       "In Images → PDF mode, the tool calculates appropriate page dimensions to ensure your photographs, scanned documents, receipts, or artwork fit cleanly without distortion. You can arrange and merge multiple photos into a single compact document ready for email or online portals.",
       "Because conversion is client-side, your confidential financial statements, identity proofs, invoices, and legal agreements remain completely private. There is no file size limit imposed by server bandwidth, and conversion speeds depend purely on your device's hardware.",
     ],
     faq: faq([
       { question: "Are my PDF files uploaded to any server?", answer: "No. All conversion happens directly in your web browser using HTML5 Canvas and client-side rendering. Your files never leave your device." },
-      { question: "Can I convert multi-page PDFs?", answer: "Yes. Every page is individually rendered and you can download all pages as high-quality JPG or PNG images." },
+      { question: "Can I convert multi-page PDFs?", answer: "Yes. Every page is rendered separately at 2x scale, each with its own Download Page link (page-1.jpg, page-2.jpg, and so on). There is no single download-all or ZIP button — download only the pages you need." },
       { question: "Is there a file size limit?", answer: "There is no server limit. The only restriction is the available RAM and browser processing memory on your local machine." },
       { question: "Does this preserve image quality?", answer: "Yes, pages are rendered at 2x retina scale by default to ensure crisp text and high-definition graphics." },
+      { question: "Can I merge, split, or compress PDFs from this page too?", answer: "Yes. The same page has Compress PDF, Split PDF, and Merge PDF tabs at the top — switch modes without leaving the page. Each mode also has its own dedicated page if you want it on its own." },
+      { question: "Do I need to click Convert for PDF → Images?", answer: "No. Rendering starts as soon as you choose the PDF file — each page appears with its own Download Page link. For Images → PDF you do click a button: 'Convert … Image(s) to PDF', after choosing your images." },
+      { question: "What will the downloaded files be called?", answer: "PDF → Images saves each page as page-1.jpg, page-2.jpg, and so on — or page-1.png if you picked PNG in the format dropdown. Images → PDF always downloads as converted.pdf. Rename either after downloading if you need a different name." },
+      { question: "Should I pick JPG or PNG for PDF → Images?", answer: "JPG is the default: pages are encoded at 0.92 quality, so files stay compact and are ideal for uploads and email. PNG is lossless, so it keeps sharp text and line art crisper, but the files are larger. Pick the format in the dropdown above the upload box before choosing your PDF." },
+      { question: "Does it work offline?", answer: "Not on first use. The pdf.js 3.11.174 engine (PDF → Images) and the pdf-lib 1.17.1 engine (Images → PDF) load from cdnjs the first time you convert, so you need internet for that first load. The conversion itself then runs entirely in your browser, and your files are never uploaded." },
     ]),
   },
   "jpg-to-pdf": {

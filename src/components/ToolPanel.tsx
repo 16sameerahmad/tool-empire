@@ -4940,7 +4940,7 @@ function ImageCompressorPanel() {
           ✓
         </span>
         <span>
-          <strong>100% Client-Side & Private:</strong> Your photos are compressed directly in your browser using WebAssembly & Canvas. Files are never uploaded to any server.
+          <strong>100% Client-Side & Private:</strong> Your photos are compressed directly in your browser using Canvas. Files are never uploaded to any server.
         </span>
       </div>
 

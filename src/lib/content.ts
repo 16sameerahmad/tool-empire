@@ -610,7 +610,7 @@ export const content: Record<string, ToolContent> = {
   },
   "image-compressor": {
     definition: "An Image Compressor is an in-browser utility that reduces the file size of JPG, PNG, and WEBP photos to exact kilobyte limits (such as 20KB, 50KB, 100KB, and 200KB) without blurry distortion, specifically tuned for government recruitment exams and identity verification.",
-    intro: "Compress images to exact KB limits (20KB, 50KB, 100KB, 200KB) online. 100% private, client-side WebAssembly & Canvas processing, no file upload to any server.",
+    intro: "Compress images to exact KB limits (20KB, 50KB, 100KB, 200KB) online. 100% private, client-side Canvas processing, no file upload to any server.",
     howTo: [
       "Select or drag & drop your image (JPG, PNG, or WEBP).",
       "Click an Indian exam preset button (e.g. UPSC Photo 20-50KB, SSC Signature 10-20KB, NEET 10-200KB) or enter a custom target KB.",
@@ -627,10 +627,15 @@ export const content: Record<string, ToolContent> = {
       { label: "Govt Exam Photo & Signature Size Guide: SSC, UPSC, IBPS, NTA", href: "/guides/photo-and-signature-size-guide-for-govt-exams/" },
     ],
     faq: faq([
-      { question: "How to compress an image to 20KB or 50KB for UPSC/SSC?", answer: "Upload your image, click the 'UPSC / SSC Photo (20KB - 50KB)' preset button, and the tool will automatically downscale and compress your photo to approximately 35KB-40KB, guaranteeing it falls within the required range." },
+      { question: "How to compress an image to 20KB or 50KB for UPSC/SSC?", answer: "Upload your image and click the 'UPSC / Civil Services Photo' preset (40 KB target, 50 KB limit) or the 'SSC CGL / CHSL Photo' preset (35 KB target, 50 KB limit). The tool automatically downscales and compresses your photo to land under the required limit." },
       { question: "Why do exam portals reject compressed photos?", answer: "Exam portals reject images if the file size exceeds the ceiling (e.g. 50.1 KB), if the pixel dimensions violate the aspect ratio (e.g. 3.5cm x 4.5cm / 200x230px), or if excessive low-quality compression renders the candidate's face unrecognizable." },
       { question: "Are my Aadhaar, PAN, or passport photos safe on this tool?", answer: "Yes, completely. Tulyro runs entirely in client-side JavaScript inside your browser. No files are uploaded to any server, database, or analytics endpoint." },
       { question: "Can I compress PNG images to a target KB?", answer: "Yes. PNG images will be converted to optimized JPEG format during compression, which allows continuous quality scaling to achieve strict target file sizes." },
+      { question: "What will the downloaded file be called?", answer: "Your original file name plus the target size, always as a JPG: photo.jpg compressed to 50 KB downloads as photo-50kb.jpg. PNG and WebP uploads become JPG too, because the output is always a JPEG." },
+      { question: "Can I set my own target size instead of using a preset?", answer: "Yes. Type any whole number from 5 to 5000 in the Custom KB box, or tap a Quick KB button (20, 50, 100 or 200 KB). The tool re-compresses immediately every time you change the target." },
+      { question: "Does it always hit my target KB?", answer: "Almost always, but it is not guaranteed. The engine binary-searches JPEG quality from 0.10 to 0.95 and steps the dimensions down (100%, 80%, 60%, 45%, 30%, 20%) to find the best quality that fits under your target. For a very detailed photo at a tiny target, even the smallest fallback (20% size, quality 0.10) can still land above it — the panel shows the exact size in green when it is under target and amber when it is over, so pick a larger target if you see amber." },
+      { question: "What happens to transparency in a PNG?", answer: "It turns black. The output is always a JPEG, which has no transparency, and the tool draws your image onto a plain canvas with no white backing — so transparent areas become black. If you need a white background, flatten the PNG onto white in an image editor first, then compress the flattened copy." },
+      { question: "Does it work offline, and does it strip photo metadata?", answer: "Yes to both. Compression uses only your browser's built-in Canvas — no engine is downloaded — so once the page has loaded it works with no internet, and nothing is ever uploaded. Re-encoding through Canvas also drops the original file's EXIF data, including GPS location, so the downloaded JPG carries no camera or location metadata." },
     ]),
   },
   "image-resizer": {

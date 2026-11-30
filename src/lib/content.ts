@@ -422,7 +422,7 @@ export const content: Record<string, ToolContent> = {
   },
   "gst-calculator": {
     intro:
-      "Calculate GST on any product or service instantly. Switch between GST Inclusive (reverse tax extraction) and GST Exclusive (adding tax) with automatic CGST, SGST, and IGST breakdowns for Indian tax slabs.",
+      "Calculate GST on any product or service instantly. Switch between GST Inclusive (reverse tax extraction) and GST Exclusive (adding tax) with automatic CGST and SGST breakdowns for Indian tax slabs.",
     definition:
       "Goods and Services Tax (GST) in India is a comprehensive, multi-stage, destination-based indirect tax levied on the supply of goods and services. Since 22 September 2025 its main slabs are 0%, 5%, 18% and 40%: 5% is the merit rate, 18% the standard rate, 40% a demerit rate for sin and luxury goods and services, and 0% covers exempt supplies.",
     howTo: [
@@ -464,6 +464,26 @@ export const content: Record<string, ToolContent> = {
         question: "Which GST rate applies to an invoice from before 22 September 2025?",
         answer:
           "The rate follows the time of supply under Section 14 of the CGST Act, 2017, not the invoice date alone. If goods or services were supplied before 22 September 2025 but invoiced afterwards, the time of supply is the payment date when payment was received before the change, or the earlier of the payment date and the invoice date when payment came after it. Use the 12% or 28% legacy rates only where the time of supply falls before 22 September 2025.",
+      },
+      {
+        question: "Does this calculator show IGST for interstate sales?",
+        answer:
+          "No — the panel always splits the tax 50/50 into CGST and SGST, which is the intrastate split. For an interstate sale the same total is charged as a single IGST amount instead: at 18% on ₹10,000 the ₹1,800 total GST shown is the IGST amount, and the panel's ₹900 CGST + ₹900 SGST add up to that same ₹1,800.",
+      },
+      {
+        question: "Can I use a GST rate other than 0%, 5%, 18% or 40%?",
+        answer:
+          "Yes. The panel has quick buttons for the current 0%, 5%, 18% and 40% slabs and for the legacy 12% and 28% rates, plus a Custom GST % field where you can type any rate. Use the legacy 12% and 28% buttons only for supplies made before 22 September 2025.",
+      },
+      {
+        question: "Do I need to click a Calculate button?",
+        answer:
+          "No. The result updates live as you type — change the amount, the rate, or switch between Exclusive and Inclusive and the net value, CGST, SGST, total GST and gross total recalculate instantly. There is no Calculate button.",
+      },
+      {
+        question: "What does the Copy Tax Breakdown button copy?",
+        answer:
+          "A one-line summary you can paste into an invoice or message, for example: GST Calculation (EXCLUSIVE): Net ₹10,000.00, GST (18%) ₹1,800.00 [CGST ₹900.00 + SGST ₹900.00], Total ₹11,800.00. The button label switches to Copied Breakdown! for 1.5 seconds after copying.",
       },
     ]),
     sources: [

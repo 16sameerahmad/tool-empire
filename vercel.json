@@ -273,6 +273,76 @@
           "permanent": true
         },
         {
+          "source": "/guides/emi-calculator-guide",
+          "destination": "/guides/how-to-calculate-emi/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-calculator-guide/",
+          "destination": "/guides/how-to-calculate-emi/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/house-affordability-calculator",
+          "destination": "/guides/how-much-house-can-you-afford/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/house-affordability-calculator/",
+          "destination": "/guides/how-much-house-can-you-afford/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/percentage-calculator-guide",
+          "destination": "/guides/how-to-calculate-percentage/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/percentage-calculator-guide/",
+          "destination": "/guides/how-to-calculate-percentage/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/password-entropy-calculator-guide",
+          "destination": "/guides/password-entropy-and-security-guide/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/password-entropy-calculator-guide/",
+          "destination": "/guides/password-entropy-and-security-guide/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/photo-signature-resizer-guide",
+          "destination": "/guides/photo-and-signature-size-guide-for-govt-exams/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/photo-signature-resizer-guide/",
+          "destination": "/guides/photo-and-signature-size-guide-for-govt-exams/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/sip-vs-lumpsum-calculator-guide",
+          "destination": "/guides/sip-vs-lumpsum/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/sip-vs-lumpsum-calculator-guide/",
+          "destination": "/guides/sip-vs-lumpsum/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/text-to-speech-guide",
+          "destination": "/guides/text-to-speech-voices-guide/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/text-to-speech-guide/",
+          "destination": "/guides/text-to-speech-voices-guide/",
+          "permanent": true
+        },
+        {
           "source": "/:path*",
           "has": [
                 {

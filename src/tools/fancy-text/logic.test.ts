@@ -12,9 +12,26 @@ describe("styleText", () => {
   it("adds combining marks for strikethrough and underline", () => { expect(styleText("Ab", "Strikethrough")).toBe("A̶b̶"); expect(styleText("Ab", "Underline")).toBe("A̲b̲"); });
   it("spaces out characters", () => expect(styleText("Ab", "Spaced Out")).toBe("A b"));
   it("maps superscript and subscript letters", () => { expect(styleText("Ab", "Superscript")).toBe("ᴬᵇ"); expect(styleText("ae", "Subscript")).toBe("ₐₑ"); });
-  it("keeps all 24 styles distinct on a sample word", () => {
-    const all = ["Bold", "Italic", "Bold Italic", "Script", "Bold Script", "Fraktur", "Bold Fraktur", "Double-struck", "Monospace", "Circled", "Small Caps", "Sans-Serif Bold", "Sans-Serif Italic", "Sans-Serif Bold Italic", "Fullwidth", "Squared", "Parenthesized", "Negative Squared", "Upside-Down", "Strikethrough", "Underline", "Spaced Out", "Superscript", "Subscript"] as const;
+  it("maps sans-serif, negative circled, braille, leet and vaporwave", () => {
+    expect(styleText("Ab", "Sans-Serif")).toBe("𝖠𝖻");
+    expect(styleText("Ab", "Negative Circled")).toBe("\u{1F150}b");
+    expect(styleText("Ab", "Braille")).toBe("⠁⠃");
+    expect(styleText("Ab", "Leet")).toBe("48");
+    expect(styleText("Ab", "Vaporwave")).toBe("Ａ ｂ");
+  });
+  it("wraps text with decorative brackets and symbols", () => {
+    expect(styleText("Ab", "Brackets")).toBe("『Ab』");
+    expect(styleText("Ab", "Double Brackets")).toBe("【Ab】");
+    expect(styleText("Ab", "Stars")).toBe("★ Ab ★");
+    expect(styleText("Ab", "Hearts")).toBe("♡ Ab ♡");
+    expect(styleText("Ab", "Sparkles")).toBe("✧ Ab ✧");
+    expect(styleText("Ab", "Fancy Brackets")).toBe("꧁༺ Ab ༻꧂");
+    expect(styleText("Ab", "Arrows")).toBe("➳ Ab ➳");
+    expect(styleText("Ab", "Waves")).toBe("〜Ab〜");
+  });
+  it("keeps all 37 styles distinct on a sample word", () => {
+    const all = ["Bold", "Italic", "Bold Italic", "Script", "Bold Script", "Fraktur", "Bold Fraktur", "Double-struck", "Monospace", "Circled", "Small Caps", "Sans-Serif Bold", "Sans-Serif Italic", "Sans-Serif Bold Italic", "Fullwidth", "Squared", "Parenthesized", "Negative Squared", "Upside-Down", "Strikethrough", "Underline", "Spaced Out", "Superscript", "Subscript", "Sans-Serif", "Negative Circled", "Braille", "Leet", "Vaporwave", "Brackets", "Double Brackets", "Stars", "Hearts", "Sparkles", "Fancy Brackets", "Arrows", "Waves"] as const;
     const outputs = new Set(all.map((style) => styleText("Hello", style)));
-    expect(outputs.size).toBe(24);
+    expect(outputs.size).toBe(37);
   });
 });

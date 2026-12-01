@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { parsePageRanges } from "./logic";
+import type { HeicToFn } from "./logic";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -8,32 +9,50 @@ afterEach(() => {
 describe("convertHeic timeout guard", () => {
   it("rejects instead of hanging forever when the decoder never settles", async () => {
     const { convertHeic } = await import("./logic");
-    // heic2any 0.0.4's promise never settles on some real HEIC files (29 Nov 2026).
-    vi.stubGlobal("window", {
-      heic2any: () => new Promise<Blob>(() => {}),
-    });
+    // heic2any 0.0.4's promise never settles on some real HEIC files (29 Nov 2026);
+    // the timeout guard is kept for the heic-to engine for the same failure mode.
+    vi.stubGlobal("window", {});
+    const hangingEngine: HeicToFn = () => new Promise<Blob>(() => {});
     await expect(
-      convertHeic(new Blob(["fake-heic"]), { timeoutMs: 50 })
+      convertHeic(new Blob(["fake-heic"]), { timeoutMs: 50 }, async () => hangingEngine)
     ).rejects.toThrow(/timed out after 0 seconds|timed out after 1 second/);
   });
 
-  it("returns the first blob when the decoder resolves with an array", async () => {
+  it("returns the blob the engine resolves with", async () => {
     const { convertHeic } = await import("./logic");
-    const first = new Blob(["jpeg-1"]);
-    const second = new Blob(["jpeg-2"]);
-    vi.stubGlobal("window", {
-      heic2any: () => Promise.resolve([first, second]),
-    });
-    await expect(convertHeic(new Blob(["fake-heic"]))).resolves.toBe(first);
+    vi.stubGlobal("window", {});
+    const only = new Blob(["jpeg-only"]);
+    const engine: HeicToFn = async () => only;
+    await expect(
+      convertHeic(new Blob(["fake-heic"]), {}, async () => engine)
+    ).resolves.toBe(only);
   });
 
-  it("returns the blob directly when the decoder resolves with a single blob", async () => {
+  it("passes format, type and quality through to the engine", async () => {
     const { convertHeic } = await import("./logic");
-    const only = new Blob(["jpeg-only"]);
-    vi.stubGlobal("window", {
-      heic2any: () => Promise.resolve(only),
-    });
-    await expect(convertHeic(new Blob(["fake-heic"]))).resolves.toBe(only);
+    vi.stubGlobal("window", {});
+    let seen: { blob: Blob; type: string; quality?: number } | undefined;
+    const engine: HeicToFn = async (args) => {
+      seen = args;
+      return new Blob(["jpeg"]);
+    };
+    await convertHeic(new Blob(["fake-heic"]), { format: "jpeg", quality: 0.5 }, async () => engine);
+    expect(seen?.type).toBe("image/jpeg");
+    expect(seen?.quality).toBe(0.5);
+    await convertHeic(new Blob(["fake-heic"]), { format: "png" }, async () => engine);
+    expect(seen?.type).toBe("image/png");
+    expect(seen?.quality).toBeUndefined();
+  });
+
+  it("surfaces an engine load failure instead of hanging", async () => {
+    const { convertHeic } = await import("./logic");
+    vi.stubGlobal("window", {});
+    const failingLoader = async (): Promise<HeicToFn> => {
+      throw new Error("Failed to load HEIC converter engine");
+    };
+    await expect(convertHeic(new Blob(["fake-heic"]), {}, failingLoader)).rejects.toThrow(
+      /Failed to load HEIC converter engine/
+    );
   });
 });
 

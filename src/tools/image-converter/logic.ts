@@ -142,19 +142,69 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 }
 
 /**
- * Convert HEIC / HEIF file to JPEG or PNG directly in browser using heic2any.
+ * heic-to engine loader. heic-to 1.6.7 ships libheif 1.23.7 and is actively
+ * maintained; it replaces heic2any 0.0.4 (abandoned Mar 2023), whose decode
+ * promise never settles on some real HEIC files (reproduced 29 Nov 2026 with
+ * the 718 KB libheif sample — button stuck on "Converting..." for 2m45s+).
  *
- * Timeout guard (29 Nov 2026): heic2any 0.0.4's decode promise never settles
- * on some real HEIC files (reproduced in two browsers with the 718 KB
- * libheif sample — button stuck on "Converting..." for 2m45s+ with no error).
- * Both the engine load and the decode are now raced against a timeout so the
- * panel's try/catch/finally can show an error and reset the button instead
- * of hanging forever. A timeout does NOT mean the file is invalid — it means
+ * The CSP build (`dist/csp/heic-to.js`) is required: the default build uses
+ * eval, which the site's Content-Security-Policy refuses (no 'unsafe-eval';
+ * verified 1 Dec 2026 — the default build throws "Uncaught EvalError" under
+ * the live CSP, the /csp build decodes the same sample in ~1.5 s). The /csp
+ * build is a single self-contained ESM file (no separate .wasm fetch), loaded
+ * by dynamic import from unpkg — script-src allows unpkg and unpkg serves
+ * `Access-Control-Allow-Origin: *`, so the cross-origin module import works.
+ * Verified 1 Dec 2026 in headless Chromium under the live CSP: the 718 KB
+ * sample decodes to a valid 1280x854 JPEG (magic bytes + dimensions checked)
+ * and PNG.
+ */
+export type HeicToFn = (args: {
+  blob: Blob;
+  type: "image/jpeg" | "image/png";
+  quality?: number;
+}) => Promise<Blob>;
+
+const HEIC_TO_URL: string =
+  "https://unpkg.com/heic-to@1.6.7/dist/csp/heic-to.js";
+
+let cachedHeicTo: Promise<HeicToFn> | null = null;
+
+/** Load the heic-to engine once; a failed load is not cached, so a retry re-fetches. */
+function loadHeicTo(): Promise<HeicToFn> {
+  if (!cachedHeicTo) {
+    cachedHeicTo = (async () => {
+      const mod = (await import(/* webpackIgnore: true */ HEIC_TO_URL)) as {
+        heicTo?: unknown;
+      };
+      if (typeof mod.heicTo !== "function") {
+        throw new Error("HEIC converter engine loaded but has no heicTo export");
+      }
+      return mod.heicTo as HeicToFn;
+    })();
+    cachedHeicTo.catch(() => {
+      cachedHeicTo = null;
+    });
+  }
+  return cachedHeicTo;
+}
+
+/**
+ * Convert HEIC / HEIF file to JPEG or PNG directly in browser using heic-to.
+ *
+ * Timeout guard (29 Nov 2026, kept for the new engine): the old heic2any
+ * decode promise never settled on some real HEIC files, so both the engine
+ * load and the decode are raced against a timeout and the panel's
+ * try/catch/finally can show an error and reset the button instead of
+ * hanging forever. A timeout does NOT mean the file is invalid — it means
  * the decoder stalled; the user can retry or use a smaller file.
+ *
+ * `engineLoader` is a test seam (unit tests inject a fake engine);
+ * production callers omit it.
  */
 export async function convertHeic(
   file: File | Blob,
-  options: { format?: "jpeg" | "png"; quality?: number; timeoutMs?: number } = {}
+  options: { format?: "jpeg" | "png"; quality?: number; timeoutMs?: number } = {},
+  engineLoader: () => Promise<HeicToFn> = loadHeicTo
 ): Promise<Blob> {
   const { format = "jpeg", quality = 0.9, timeoutMs = 60000 } = options;
 
@@ -162,35 +212,20 @@ export async function convertHeic(
     throw new Error("HEIC conversion requires browser environment");
   }
 
-  // Load heic2any from cdnjs if not already present
-  if (!(window as unknown as { heic2any?: unknown }).heic2any) {
-    await withTimeout(
-      new Promise<void>((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Failed to load HEIC converter engine"));
-        document.head.appendChild(script);
-      }),
-      30000,
-      "Failed to load HEIC converter engine (timed out after 30 seconds — check your connection and try again)"
-    );
-  }
-
-  const heic2any = (window as unknown as {
-    heic2any: (opts: { blob: Blob; toType: string; quality?: number }) => Promise<Blob | Blob[]>;
-  }).heic2any;
+  const heicTo = await withTimeout(
+    engineLoader(),
+    30000,
+    "Failed to load HEIC converter engine (timed out after 30 seconds — check your connection and try again)"
+  );
 
   const toType = format === "png" ? "image/png" : "image/jpeg";
-  const result = await withTimeout(
-    heic2any({
+  return withTimeout(
+    heicTo({
       blob: file,
-      toType,
+      type: toType,
       quality: format === "png" ? undefined : quality,
     }),
     timeoutMs,
     `HEIC conversion timed out after ${Math.round(timeoutMs / 1000)} seconds — the decoder stalled on this file. Please try again, or use a smaller file.`
   );
-
-  return Array.isArray(result) ? result[0] : result;
 }

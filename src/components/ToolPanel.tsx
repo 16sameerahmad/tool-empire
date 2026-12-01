@@ -4592,7 +4592,7 @@ function ImageConverterPanel({ initialMode }: { initialMode?: "heic" | "jpg-to-p
     if (isTargetHeic) {
       setPreviewUrl(null);
       setDimensions({ width: 0, height: 0 });
-      // heic2any only outputs JPEG/PNG — a WebP choice would produce a JPEG blob named .webp
+      // heic-to only outputs JPEG/PNG — a WebP choice would produce a JPEG blob named .webp
       if (outputFormat === "webp") setOutputFormat("jpeg");
       return;
     }
@@ -4700,7 +4700,7 @@ function ImageConverterPanel({ initialMode }: { initialMode?: "heic" | "jpg-to-p
               >
                 JPG
               </button>
-              {/* WebP hidden for HEIC input: heic2any outputs JPEG/PNG only, so a WebP pick would download a JPEG blob named .webp */}
+              {/* WebP hidden for HEIC input: heic-to outputs JPEG/PNG only, so a WebP pick would download a JPEG blob named .webp */}
               {!(file && /\.hei[cf]$/i.test(file.name)) && (
               <button
                 type="button"

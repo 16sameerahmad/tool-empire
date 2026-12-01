@@ -90,7 +90,7 @@ export const tools: ToolDefinition[] = [
     related: ["cgpa-to-percentage", "sgpa-to-cgpa"],
     live: true,
     h1: "75% Attendance Calculator — Safe Bunk & Shortage Planner",
-    seoTitle: "Attendance Calculator — 75% College Bunk Planner | Tulyro",
+    seoTitle: "Attendance Calculator — 75% Bunk Calculator | Tulyro",
     seoDescription:
       "Find out exactly how many classes you can bunk or how many you must attend to maintain 75% attendance. Instant, free, and works offline.",
   },

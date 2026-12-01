@@ -70,6 +70,44 @@ Order = impact × confidence ÷ effort, with the keyword-map.md re-prioritizatio
 
 **Stays blocked:** nothing — C3's blocker (second dev tool) is gone.
 
+## 2026-12-01 — Monthly review: November outcome + December roadmap (Batch 5)
+
+**November outcome (verified vs live sitemap + git log):** Batch 4 shipped
+**0 of 12**. The month's content effort went to AP-M15 FAQ depth (12+ pages
+4–5→9 FAQs, each verified against source) + the 30 Nov rank fix + claim
+corrections + 301s for GSC-found dead slugs. New guides actually shipped in
+November: affordability (N5, 9 Nov), percentage guide (11 Nov),
+TTS-voices guide (4 Nov). Batch 4 N1–N12 all carry forward below,
+re-prioritized by SERP evidence + GSC near-misses. AP-M15 continues in
+parallel: remaining 6-FAQ pages are image-resizer, word-counter,
+text-to-speech, hash-generator, base64, invoice-generator,
+fake-text-generator, barcode-generator, json-to-csv (9 pages → 9 FAQs each).
+
+**December roadmap — Batch 5 (guides):**
+
+| # | Piece | Target keyword | Intent | Internal-link targets |
+|---|---|---|---|---|
+| D1 | Income tax calculator India: how it works (2026 slabs) | "income tax calculator india" | Informational + transactional funnel | Income Tax Calculator |
+| D2 | QR code generator guide: types + use cases | "qr code generator" (question variants) | Informational | QR Code Generator |
+| D3 | PDF tools guide: what you can do in the browser | "free pdf tools" | Informational | PDF Tools hub + PDF family pages |
+| D4 | Compress image for exams: target sizes that pass (NEW, SERP-backed 30 Nov) | "compress image to 20kb" | Informational — worked examples + exam tables (UPSC/SSC presets) | Image Compressor |
+| D5 | CGPA vs percentage vs GPA (three scales confused) | "cgpa vs percentage" | Comparison | CGPA to Percentage Calculator |
+| D6 | BMI vs body-fat percentage | "bmi vs body fat" | Comparison | BMI Calculator |
+| D7 | Background remover guide: before/after + limitations | "background remover" | Informational | Remove Background |
+| D8 | Fancy text for Instagram bio, captions & gaming (NEW) | "fancy text generator" adjacent | Informational — supports the 37-style tool | Fancy Text Generator |
+| D9 | PPF guide: interest, maturity, EEE tax status | "ppf calculator" adjacent | Informational | PPF Calculator |
+| D10 | Percentage calculator guide: formulas for discount/markup | "percentage calculator" adjacent | Informational | Percentage Calculator |
+| D11 | Best free online calculators (no signup) | "free online calculators" | Listicle / discovery | /calculators/ + each calculator tool page |
+| D12 | Best free text tools | "free text tools" | Listicle / discovery | /text/ + each text tool page |
+| D13 | Best free developer tools | "free developer tools" | Listicle / discovery | /dev/ + each dev tool page |
+
+**Sequencing note:** D1–D3 first (highest-intent guide gaps, carried from
+Batch 4); D4 next (fresh SERP evidence, exam-season timing); D5–D6 close the
+two oldest open comparisons (B3/B4, open since 13 Oct); D7–D10 fill the
+remaining tool-guide gaps; D11–D13 last (listicles, as before). If AP-M15 or
+a GSC near-miss (attendance @ pos 17.7) needs the week's slot, it outranks
+the next listicle — guides are not the only content lever.
+
 ## Batch 2 — SHIPPED 6 of 8 (B3, B4 still open, see Batch 4)
 
 | # | Piece | Target keyword (volume) | Intent | Internal-link targets | Status |

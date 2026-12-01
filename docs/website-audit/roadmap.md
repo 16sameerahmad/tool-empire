@@ -143,6 +143,96 @@ but original asks unclosed; OPEN = not done.
    provable read needs: 1 full week of GSC data + a near-miss action (P1 keyword
    #1: "how to calculate emi manually").
 
+## 2026-12-01 — Monthly review: status sweep (bugs before cosmetics · security before features)
+
+All statuses verified against live site / git log / memory-recorded GSC 2026-12-01
+unless noted. Honest labels only: DONE = verified with evidence; PARTIAL =
+shipped in content/tool form but original asks unclosed; OPEN = not done.
+
+### P0 — Security
+
+| # | Action | Status 2026-12-01 | Evidence |
+|---|---|---|---|
+| R1 | Security headers via vercel.json | **DONE (holding)** — enforcing CSP + HSTS full + XFO DENY + nosniff + Referrer-Policy + Permissions-Policy live-verified 1 Dec | live headers this run |
+| R2 | Dependency vulnerability scan | **STILL OPEN** — `npm audit` still 403-blocked by egress proxy (7th consecutive blocked check since 14 Oct) | security.md S6 |
+| R3 | Git-history secret scan | **DONE** — clean (19 Oct), re-verified clean every weekly run since | security.md S7 |
+| R4 | TLS expiry/renewal confirmation | **DONE (monitored)** — daily health check verifies the live cert via openssl through the egress proxy; valid to 2027-01-21 as of 1 Dec 2026 | health-log.md |
+
+### P1 — Verify the unverified
+
+| # | Action | Status 2026-12-01 |
+|---|---|---|
+| R5 | Build/lint/typecheck/tests + Playwright screenshots | **PARTIAL** — tests 188/188 green (30 Nov), builds green on every push; H6 smoke test closed 16 Nov (4 pages × 2 viewports, 0 errors/overflow) — full-page screenshot pass still not done for all tool pages |
+| R6 | JSON-LD validation | **DONE** — schema wiring completed 27 Oct; H1 closed earlier |
+| R7 | Reproduce-or-close H1–H5 | H1 CLOSED, H4 CLOSED, H6 CLOSED 16 Nov; **H3 OPEN (Sam-side manual TTS voice check), H5 OPEN (needs verified repro)** — unchanged all month |
+| — | **Docs-refresh pass** | **PARTIAL, recurring** — this run maps 22 unmapped tool pages (keyword-map.md) and updates sitemap counts to 96, but drift recurs after every shipping burst; weekly runs must re-verify docs claims against the live sitemap, not memory |
+| — | **New pattern: false-engine claims** | **IN PROGRESS** — AP-M15 FAQ thread keeps catching the same claim class (WASM where Canvas-only, "bit-level fidelity", non-existent preset buttons). Mitigation: every FAQ expansion verifies claims against source code before writing; new pages get a claims check at build time, not after |
+
+### P2 — Content gaps
+
+| # | Action | Status 2026-12-01 |
+|---|---|---|
+| R8 | Mortgage affordability guide (28/36 rule) | **DONE 2026-11-09** (commit `b6e75fd`) |
+| R9 | EMI prepayment + amortisation explainer | **DONE** — guide 28 Oct + table 26 Oct |
+| R10 | CGPA university-formulas comparison (one page) + conversion table | **PARTIAL** — conversion table DONE; university-comparison guide still OPEN (now Batch 5 D5) |
+| R11 | BMI chart + healthy-weight-range guide | **DONE** |
+| R12 | Invoice vs receipt vs quote guide | **PARTIAL** — GST-invoice guide shipped; vs-receipt-vs-quote comparison angle still OPEN |
+| R13 | Words-per-minute / speech + reading time guide | **DONE** |
+| R14 | Fancy text bio/captions/gaming guide | **PARTIAL** — unicode guide shipped; bio/captions/gaming angle now Batch 5 D8 (supports 37-style tool) |
+| R15 | Base64url / JWT explainer | **DONE** |
+| R16 | Fake-text storytime guide | **DONE** |
+| R17 | Browser voices vs AI voices explainer | **DONE** — plus TTS-voices guide 4 Nov |
+| — | New-tool guides (income tax, QR, bg remover, PDF) | **OPEN** — 0 of 4 shipped in November; now Batch 5 D1–D3, D7 |
+| — | New: compress-image exam-photo guide | **OPEN** — Batch 5 D4 (SERP-backed 30 Nov: exam tables + worked examples) |
+
+### P3 — Feature gaps (Sam decision)
+
+| # | Action | Status 2026-12-01 |
+|---|---|---|
+| R18 | EMI amortisation schedule in-tool | **DONE in content form** (guide table); in-tool still pending Sam's decision |
+| R19 | CGPA reverse mode (%→CGPA) | **OPEN** — needs Sam's decision; never promise until built |
+| R20 | Age: weekday-born + "age as of" date | **OPEN** |
+| R21 | Invoice logo upload + currency switch | **OPEN** |
+| R22 | BMI healthy-weight-range-for-height output | **OPEN** |
+| R23 | Split ToolPanel.tsx (1,361 lines) | **OPEN** — Sam approval required; unchanged |
+| R32 | **NEW:** Image-compressor batch upload + HEIC support + clipboard paste | **OPEN (candidate, not committed)** — "compress image to 20kb" SERP top 5 all show these (30 Nov); needs Sam's build decision |
+| R33 | **NEW:** Fancy-text style-count parity (rivals 89–300+ styles; Tulyro 37) | **PARTIAL** — 24→37 shipped 30 Nov (`bee15c3`); further styles are a content decision, not a bug |
+| R34 | **NEW:** Epoch converter µs/ns support | **OPEN (candidate)** — SERP pattern from 9 Nov (rankers show multi-unit support); not committed |
+
+### P4 — Sam-side / Sam decisions
+
+| # | Action | Status 2026-12-01 |
+|---|---|---|
+| R24 | GA4 decision | **RESOLVED** — zero-PII GA4 live |
+| R25 | Bing Webmaster | **DONE** — verified 27 Oct |
+| R26 | GSC Request Indexing | **DONE-ish, ongoing** — 54 cumulative accepted requests by 28 Nov; 6 PDF pages retry 1 Dec (quota hit 30 Nov); indexing itself pending Google (8/96 indexed) |
+| R27 | TTS real-voice manual check | **OPEN (Sam-side)** |
+| R28 | Author bio | **RESOLVED** — E-E-A-T bylines live |
+| R29 | tulyro.com registrar | **SUPERSEDED** — tulyro.online bought + live; close this item |
+| R30 | 2FA on GitHub + Vercel | **OPEN (Sam-side)** — residual account-takeover risk unchanged |
+| R31 | Demo Short per tool | **OPEN (Sam-side)** — 0 demo videos shipped |
+
+### Recurring-pattern findings (assessment)
+
+1. **Velocity ≠ movement.** November: 86 commits, 22 new tools, 3 new guides,
+   54 indexing requests — GSC flat (772 vs 779 impressions, 28d) and indexed
+   stuck at 8/96. The binding constraints are domain age (~5 weeks) +
+   near-zero authority + Google's indexing pace, not shipping speed. Do not
+   attribute any ranking change to a fix until GSC shows position movement.
+2. **Indexing is the bottleneck, not a technical defect.** Robots, sitemap,
+   canonicals all clean; the rank fix (30 Nov) addressed content depth
+   (fancy-text styles, attendance table) on that basis. Confirm via GSC
+   position movement, not via more shipping.
+3. **Doc drift recurs after shipping bursts** (22 unmapped tools this run).
+   Mapping must happen in the same run as shipping, or the next monthly
+   review re-discovers it.
+4. **False-engine claims are a systemic content risk**, not one-off typos —
+   caught on 8+ pages in November (WASM, bit-level fidelity, preset buttons,
+   IGST intro). Claims verification against source is now part of the FAQ
+   thread; it should be part of new-page checklists too.
+5. **Zero verified functional bugs for a second straight month** (tests
+   188/188). The tests + verification discipline remains the success story.
+
 ## Explicitly NOT on the roadmap
 
 Per-year/per-salary/per-university/per-bank doorway pages · paid links · mass-generated

@@ -10,6 +10,20 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  /** Header search: on the homepage focus the hero search (keyboard + cursor,
+   *  nothing else); on any other page open the search dialog in place — never
+   *  jump to the homepage. */
+  const onSearchTap = () => {
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-home-search]"));
+    const visible = inputs.find((input) => input.offsetParent !== null);
+    if (visible) {
+      visible.scrollIntoView({ block: "center" });
+      visible.focus({ preventScroll: true });
+    } else {
+      setSearchOpen(true);
+    }
+  };
+
   return (
     <>
       {/* Floating header: ONE single centered capsule — logo + links + search +
@@ -21,7 +35,7 @@ export function Header() {
               <>
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(true)}
+                  onClick={onSearchTap}
                   aria-label="Search tools"
                   className="vs-capsule-nav-action-btn btn-icon"
                 >
@@ -98,7 +112,7 @@ export function Header() {
           <li>
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={onSearchTap}
               className="btn-icon flex w-full flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-tertiary-fixed-dim hover:text-white"
             >
               <Icon name="search" className="h-5 w-5" />

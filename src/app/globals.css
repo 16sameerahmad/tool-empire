@@ -27,7 +27,10 @@ body {
   color: #131b2e;
 }
 
-:focus-visible {
+/* Text inputs have their own focus styling (search-pill glow, .stitch-input
+   ring) — the global violet outline drew a sharp colour box around them,
+   e.g. the hero search on phones (1 Dec 2026 fix). Buttons/links keep it. */
+:focus-visible:not(input):not(textarea):not(select) {
   outline: 2px solid #635bff;
   outline-offset: 2px;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
-import { bmi, poundsToKg, validateMetric } from "@/tools/bmi/logic";
+import { bmi, bmiPrime, cmToFeetInches, feetInchesToCm, kgToLb, ponderalIndex, poundsToKg, validateHeightCm, validateWeightKg } from "@/tools/bmi/logic";
 import { emi } from "@/tools/emi/logic";
 import { sip } from "@/tools/sip/logic";
 import { attendance, attendanceProjection } from "@/tools/attendance/logic";
@@ -2051,7 +2051,11 @@ function BmiPanel() {
   const heightCm = imperial ? (Number(feet) * 12 + Number(inches)) * 2.54 : Number(height);
   const weightKg = imperial ? poundsToKg(Number(weight)) : Number(weight);
   const anyInput = imperial ? feet !== "" || inches !== "" || weight !== "" : height !== "" || weight !== "";
-  const error = !anyInput ? null : validateMetric(weightKg, heightCm);
+  // Per-field validation: a half-typed form never flashes an error for the
+  // field the user has not reached yet.
+  const heightError = (imperial ? feet !== "" || inches !== "" : height !== "") ? validateHeightCm(heightCm) : null;
+  const weightError = weight !== "" ? validateWeightKg(weightKg) : null;
+  const error = heightError ?? weightError;
   const value = !error && heightCm && weightKg ? Number(bmi(weightKg, heightCm / 100).toFixed(1)) : null;
   const activeScale = BMI_SCALES[scale];
   const category =
@@ -2059,12 +2063,27 @@ function BmiPanel() {
       ? activeScale.categories.find((c) => value >= c.min && value <= c.max)?.name ??
         activeScale.categories[activeScale.categories.length - 1].name
       : null;
+  // Switching units CONVERTS the entered values (like the top BMI sites) —
+  // never wipes them. A switch that clears the form reads as a page restart.
   const changeUnit = (next: string) => {
+    if (next === unit) return;
+    if (next === "Imperial") {
+      if (height !== "") {
+        const { feet: f, inches: i } = cmToFeetInches(Number(height));
+        setFeet(String(f));
+        setInches(String(i));
+      }
+      if (weight !== "") setWeight(String(Math.round(kgToLb(Number(weight)) * 10) / 10));
+      setHeight("");
+    } else {
+      if (feet !== "" || inches !== "") {
+        setHeight(String(Math.round(feetInchesToCm(Number(feet) || 0, Number(inches) || 0))));
+      }
+      if (weight !== "") setWeight(String(Math.round(poundsToKg(Number(weight)) * 10) / 10));
+      setFeet("");
+      setInches("");
+    }
     setUnit(next);
-    setHeight("");
-    setWeight("");
-    setFeet("");
-    setInches("");
   };
   const markerPct = value !== null ? Math.min(100, Math.max(0, ((value - 14) / (40 - 14)) * 100)) : 0;
   const [healthyLow, healthyHigh] = activeScale.healthyRange;
@@ -2209,6 +2228,18 @@ function BmiPanel() {
                     (BMI {healthyLow}–{healthyHigh} for your height)
                   </p>
                 ) : null}
+                <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
+                  Healthy BMI range:{" "}
+                  <span className="font-semibold text-on-surface">
+                    {healthyLow} – {healthyHigh} kg/m²
+                  </span>
+                </p>
+                <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">
+                  BMI Prime: <span className="font-semibold text-on-surface">{bmiPrime(value).toFixed(2)}</span>
+                  {" · "}
+                  Ponderal Index:{" "}
+                  <span className="font-semibold text-on-surface">{ponderalIndex(weightKg, heightCm / 100).toFixed(1)} kg/m³</span>
+                </p>
                 <button type="button" onClick={copySummary} className={`${secondaryButtonClass} mt-4 w-full`}>
                   <MorphIcon from="content_copy" to="check" morphed={copied} className="h-4 w-4" />
                   {copied ? "Copied!" : "Copy Summary"}

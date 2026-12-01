@@ -4,21 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { CapsuleNav, NAV } from "@/components/CapsuleNav";
-
-/** Focus the hero search (or fall back to the homepage search anchor). */
-function scrollToSiteSearch() {
-  const inputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-home-search]"));
-  const visible = inputs.find((input) => input.offsetParent !== null);
-  if (visible) {
-    visible.scrollIntoView({ block: "center" });
-    visible.focus({ preventScroll: true });
-  } else {
-    window.location.href = "/#search";
-  }
-}
+import { SiteSearch } from "@/components/SiteSearch";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <>
@@ -31,7 +21,7 @@ export function Header() {
               <>
                 <button
                   type="button"
-                  onClick={scrollToSiteSearch}
+                  onClick={() => setSearchOpen(true)}
                   aria-label="Search tools"
                   className="vs-capsule-nav-action-btn btn-icon"
                 >
@@ -84,6 +74,9 @@ export function Header() {
         </nav>
       ) : null}
 
+      {/* Site-wide search dialog (works on every page, desktop + mobile). */}
+      <SiteSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+
       {/* Spacer matching the floating header system. */}
       <div className="h-[68px] lg:h-[76px]" aria-hidden="true" />
 
@@ -105,7 +98,7 @@ export function Header() {
           <li>
             <button
               type="button"
-              onClick={scrollToSiteSearch}
+              onClick={() => setSearchOpen(true)}
               className="btn-icon flex w-full flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-tertiary-fixed-dim hover:text-white"
             >
               <Icon name="search" className="h-5 w-5" />

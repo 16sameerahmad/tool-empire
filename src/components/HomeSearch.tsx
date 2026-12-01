@@ -195,7 +195,7 @@ export function HomeSearch({ variantId = "desktop" }: { variantId?: string }) {
         <div
           id={`home-search-suggestions-${variantId}`}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-50 mt-2 isolate overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg"
+          className="absolute left-0 right-0 top-full z-50 mt-2 isolate max-h-[55vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg"
           style={{ backgroundColor: "#FFFFFF" }}
         >
           {matches.length ? (

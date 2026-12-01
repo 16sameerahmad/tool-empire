@@ -620,6 +620,25 @@ summary {
   }
 }
 
+/* ---- Mobile scroll performance (1 Dec 2026 bug fix) ----
+   backdrop-filter blur is the #1 scroll-jank source on phone GPUs: the fixed
+   header + 12 glass cards repaint their blurred backdrop every scroll frame.
+   Under 768px the frost becomes a near-opaque solid — same look, no blur cost.
+   Desktop keeps the glass effect untouched. */
+@media (max-width: 767px) {
+  .glass-card,
+  .glass-row {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.94) 100%);
+  }
+  .vs-capsule-nav-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(7, 20, 47, 0.94);
+  }
+}
+
 /* ============ Capsule Nav (vividsites "capsule-nav", ported to Tulyro tokens; pure CSS+JS, zero deps) ============ */
 /* ---- Floating header system: capsule nav + matching frosted cluster, one row ---- */
 .site-header {

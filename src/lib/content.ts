@@ -664,19 +664,19 @@ export const content: Record<string, ToolContent> = {
     ]),
   },
   "image-resizer": {
-    definition: "An Image Resizer in KB is a browser-based utility that compresses and resizes photos and signatures to match exact file size thresholds (20KB, 50KB, 100KB) required by online application portals.",
-    intro: "Resize and compress images to specific KB limits online. 100% private, free, and no watermark.",
+    definition: "A KB image resizer is a browser-based utility that compresses and resizes photos and signatures to match exact file size thresholds (20KB, 50KB, 100KB) required by online application portals.",
+    intro: "A KB image resizer that resizes and compresses images to specific KB limits online. 100% private, free, and no watermark.",
     howTo: [
       "Upload your photo or signature (JPG, PNG, WEBP).",
-      "Select your target max file size preset (20KB, 50KB, 100KB, 200KB) or specify custom dimensions.",
-      "Adjust the quality slider to match required file limits.",
+      "Select your target max file size preset (20KB, 50KB, 100KB, 200KB) or an exam preset (SSC, UPSC, Govt Signature).",
+      "Fine-tune with the Quality and Max Resolution sliders to match the required file limits.",
       "Download your perfectly resized image ready for submission.",
     ],
     content: [
       "Every candidate filling government recruitment forms in India (SSC CGL, CHSL, UPSC Civil Services, IBPS Bank PO, State PSC, NEET, JEE) faces strict photo upload restrictions: typically passport photo must be between 20KB to 50KB, and signature between 10KB to 20KB.",
       "Most commercial online compressors either blur images beyond recognition, add watermarks, or upload your sensitive personal ID photographs to third-party overseas servers.",
       "Tulyro Image Resizer processes your image entirely inside your browser's local memory using HTML5 Canvas with bilinear downsampling. Your photos never leave your device, ensuring total privacy for sensitive ID documents.",
-      "Instantly export JPEG or WEBP files with exact byte size verification before downloading.",
+      "Instantly export a JPEG file with exact byte size verification before downloading.",
     ],
     guides: [
       { label: "Govt Exam Photo & Signature Size Guide: SSC, UPSC, IBPS, NTA", href: "/guides/photo-and-signature-size-guide-for-govt-exams/" },
@@ -688,6 +688,10 @@ export const content: Record<string, ToolContent> = {
       { question: "How do I resize my signature for IBPS and NTA exams?", answer: "Choose the 'Govt Signature' preset to compress your signature file between 10 KB and 20 KB with optimal contrast for clear document verification." },
       { question: "Is it safe to upload personal ID photos?", answer: "Yes. Processing is 100% client-side inside your browser. No files are uploaded to any server or cloud database." },
       { question: "Will my resized image have watermarks?", answer: "No. All downloads are clean, unbranded, and high resolution." },
+      { question: "What is a KB image resizer?", answer: "A KB image resizer shrinks an image until its file size fits under a target measured in kilobytes — for example under 20KB, 50KB or 100KB — instead of only changing its pixel dimensions. This one does it entirely in your browser: it scales the image down on a canvas and re-encodes it as a JPEG at a chosen quality, then shows the exact resulting size before you download." },
+      { question: "How do I resize an image to 20KB, 50KB or 100KB?", answer: "Upload the image, then tap the matching preset: Under 20 KB sets a 600 px max dimension at 60% quality, Under 50 KB sets 800 px at 75%, Under 100 KB sets 1200 px at 85%, and Under 200 KB sets 1600 px at 90%. The result re-compresses live as you change the preset, and you can fine-tune further with the Quality and Max Resolution sliders." },
+      { question: "Does resizing change my photo's shape?", answer: "No. The resizer scales the longest side down to your Max Resolution and keeps the original aspect ratio, so a portrait stays a portrait and a landscape stays a landscape. It also never enlarges an image: if your photo is already smaller than the max dimension, it is kept at its original size." },
+      { question: "What format is the downloaded image?", answer: "Always JPEG, whatever you upload. The panel re-encodes every image through the browser canvas as a JPEG at your chosen quality, so a PNG or WEBP upload still downloads as a .jpg file. JPEG has no transparency, so transparent areas of a PNG become black — flatten the image onto a white background first if you need white instead." },
     ]),
   },
   "mortgage-calculator": {

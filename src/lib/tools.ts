@@ -440,13 +440,13 @@ export const tools: ToolDefinition[] = [
     href: "/tools/image-resizer/",
     locale: "en",
     description: "Resize and compress images to specific KB (20KB, 50KB, 100KB) for government exam portals, job forms, and passports.",
-    keywords: ["image resizer in kb", "reduce image size in kb", "resize image to 20kb", "image compressor online", "ssc photo resize"],
+    keywords: ["image resizer in kb", "kb image resizer", "kb resizer", "reduce image size in kb", "resize image to 20kb", "image compressor online", "ssc photo resize"],
     related: ["remove-background", "base64-encoder-decoder"],
     live: true,
-    h1: "Image Resizer — Resize & Compress Images to Exact KB",
-    seoTitle: "Image Resizer — Compress to Exact KB Size Online | Tulyro",
+    h1: "KB Image Resizer — Resize & Compress Images to Exact KB",
+    seoTitle: "KB Image Resizer — Resize to 20KB, 50KB, 100KB | Tulyro",
     seoDescription:
-      "Resize and compress JPG, PNG, WEBP images to exact file sizes (20KB, 50KB, 100KB) for online job portals and exam applications. 100% client-side & private.",
+      "KB image resizer: resize and compress JPG, PNG, WEBP images to 20KB, 50KB or 100KB for exam forms and job portals. 100% client-side, private, no upload.",
   },
   {
     id: "pdf-tools",

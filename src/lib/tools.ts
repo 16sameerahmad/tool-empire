@@ -862,13 +862,13 @@ export const tools: ToolDefinition[] = [
     href: "/tools/epoch-converter/",
     locale: "en",
     description: "Convert a Unix timestamp to date — seconds or milliseconds to human-readable UTC and local date formats. Live clock included.",
-    keywords: ["epoch converter", "unix timestamp converter", "unix timestamp to date", "convert epoch to date", "epoch time converter", "epoch to date", "timestamp to date", "unix time converter"],
+    keywords: ["epoch converter", "epoch calculator", "unix timestamp converter", "unix timestamp to date", "convert epoch to date", "epoch time converter", "epoch to date", "timestamp to date", "unix time converter", "epoch datetime", "posix timestamp"],
     related: ["json-formatter", "base64-encoder-decoder", "password-generator"],
     live: true,
     h1: "Unix Timestamp to Date — Epoch Converter, Seconds & Milliseconds",
     seoTitle: "Unix Timestamp to Date — Epoch Converter | Tulyro",
     seoDescription:
-      "Free epoch converter: convert Unix timestamps in seconds or milliseconds to human-readable UTC and local dates. Live epoch clock, private in your browser.",
+      "Free epoch converter and calculator: Unix timestamps in seconds or milliseconds to human-readable UTC and local dates. Live epoch clock, fully private.",
   },
   {
     id: "json-formatter",

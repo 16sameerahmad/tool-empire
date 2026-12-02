@@ -3724,9 +3724,9 @@ export const guides: Guide[] = [
   {
     slug: "unix-epoch-timestamp-guide",
     title: "Understanding Unix Epoch Timestamps: Seconds, Milliseconds & Year 2038",
-    seoTitle: "Unix Epoch Explained — Seconds, Milliseconds & 2038 | Tulyro",
+    seoTitle: "Unix Epoch Datetime Explained — Seconds & 2038 | Tulyro",
     seoDescription:
-      "Epoch time counts seconds since 1 Jan 1970. How to tell seconds from milliseconds, what breaks in 2038, and per-language conversion snippets.",
+      "Epoch datetime explained: a Unix (POSIX) timestamp counts seconds since 1 Jan 1970. Seconds vs milliseconds, what breaks in 2038, and snippets per language.",
     href: "/guides/unix-epoch-timestamp-guide/",
     intro: [
       <>
@@ -3896,6 +3896,16 @@ export const guides: Guide[] = [
       },
     ],
     faq: [
+      {
+        question: "What is epoch datetime?",
+        answer:
+          "An epoch datetime is the human-readable date and time a Unix timestamp stands for — the calendar reading of the seconds counted since 1 January 1970. For example, the timestamp 1700000000 is the epoch datetime 2023-11-14T22:13:20Z, which is 14 November 2023 at 22:13:20 UTC. Converting epoch to datetime is what an epoch converter does: it turns the raw number into UTC, local time, and ISO 8601.",
+      },
+      {
+        question: "What is a POSIX timestamp?",
+        answer:
+          "A POSIX timestamp is the same thing as a Unix timestamp: the number of seconds since 1 January 1970 00:00:00 UTC, as defined by POSIX.1-2017. 'POSIX time' and 'Unix time' are two names for the same count, and both ignore leap seconds — every day is exactly 86,400 seconds.",
+      },
       {
         question: "Does Unix time account for leap seconds?",
         answer:

@@ -816,6 +816,7 @@ export const content: Record<string, ToolContent> = {
       { question: "What reading speed is used?", answer: "The estimate assumes 200 words per minute." },
       { question: "Can I clear the draft?", answer: "Yes. Clear removes the current text and resets all counts." },
       { question: "How many words are in one page?", answer: "As a rough guide, one typed page holds about 500 words single-spaced or about 250 words double-spaced, using a 12-point font and 1-inch margins. Font, margins, headings, and paragraph breaks all move the real number. When a limit matters, trust the word count rather than the page count." },
+      { question: "How do I turn a word count into pages?", answer: "Divide the word count by 500 for single-spaced pages or by 250 for double-spaced pages (12-point font, 1-inch margins): 1,500 words is about 3 single-spaced pages or 6 double-spaced. The words-per-page guide linked below shows the full line-by-line math." },
     ]),
     guides: [{ label: "How Many Words Fit on a Page? — Single vs Double-Spaced Counts", href: "/guides/how-many-words-per-page/" }],
   },

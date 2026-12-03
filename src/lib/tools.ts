@@ -296,7 +296,7 @@ export const tools: ToolDefinition[] = [
     href: "/text/word-counter/",
     locale: "en",
     description: "Count words, characters, sentences, and reading time.",
-    keywords: ["word count", "character count", "writing", "reading time"],
+    keywords: ["word count", "character count", "writing", "reading time", "words per page"],
     related: ["fancy-text-generator", "text-to-speech"],
     live: true,
     h1: "Word Counter — Words, Characters & Reading Time Live",

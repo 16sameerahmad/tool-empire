@@ -1388,9 +1388,9 @@ export const guides: Guide[] = [
   {
     slug: "how-many-words-per-page",
     title: "How Many Words Fit on a Page?",
-    seoTitle: "How Many Words Per Page? Spacing Counts | Tulyro",
+    seoTitle: "How Many Words Are on One Page? Single vs Double | Tulyro",
     seoDescription:
-      "About 500 words fill a single-spaced page, about 250 double-spaced (12pt, 1-inch margins). Line-by-line math, font differences and the manuscript standard.",
+      "How many words are on one page? About 500 single-spaced, 250 double-spaced (12pt, 1-inch margins). Convert words to pages — and pages back to words.",
     href: "/guides/how-many-words-per-page/",
     intro: [
       <>
@@ -1573,6 +1573,21 @@ export const guides: Guide[] = [
         question: "Do e-books have a fixed number of words per page?",
         answer:
           "No. E-books reflow to fit the screen and font size the reader chooses, so page counts change. E-readers use 'locations' instead of fixed pages for this reason.",
+      },
+      {
+        question: "How many words are on one page?",
+        answer:
+          "About 500 words on a single-spaced page, or about 250 on a double-spaced page, in 12-point type with 1-inch margins. The publishing industry's standard manuscript page is also 250 words (Courier New 12pt, double-spaced). A printed trade paperback page holds a little more, about 300 to 350 words.",
+      },
+      {
+        question: "How do I convert a word count into pages?",
+        answer:
+          "Divide the word count by 500 for single-spaced pages, or by 250 for double-spaced pages (12pt, 1-inch margins). So 1,500 words is about 3 single-spaced pages or 6 double-spaced pages, and 2,000 words is about 4 single-spaced or 8 double-spaced. As manuscript pages at 250 words each, 2,000 words is exactly 8 pages.",
+      },
+      {
+        question: "How do I convert pages to a word count?",
+        answer:
+          "Multiply the page count by 500 for single-spaced pages, or by 250 for double-spaced pages (12pt, 1-inch margins). Three single-spaced pages hold about 1,500 words, and ten double-spaced pages hold about 2,500 words. For a manuscript estimate, multiply by 250 words per page.",
       },
     ],
     related: ["word-counter", "text-to-speech"],

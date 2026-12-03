@@ -1233,9 +1233,9 @@ export const guides: Guide[] = [
   {
     slug: "how-to-calculate-bmi",
     title: "How to Calculate BMI by Hand: Formula, Examples, Metric and Imperial",
-    seoTitle: "How to Calculate BMI — Metric & Imperial | Tulyro",
+    seoTitle: "How to Calculate BMI — Formula, Metric & Imperial | Tulyro",
     seoDescription:
-      "BMI = weight ÷ height². Worked examples in kilograms and pounds, the WHO bands explained, and the mistakes that give wrong numbers.",
+      "How to calculate BMI: the equation is BMI = weight ÷ height². Worked examples in kilograms and pounds, WHO bands, and the mistakes that give wrong numbers.",
     href: "/guides/how-to-calculate-bmi/",
     intro: [
       <>
@@ -1365,6 +1365,21 @@ export const guides: Guide[] = [
         question: "Is the 703 in the imperial formula exact?",
         answer:
           "It is exact enough: 703 comes from converting kg/m² to lb/in² (453.592 g per lb and 0.0254 m per inch). Using it gives results matching the metric formula to one decimal place.",
+      },
+      {
+        question: "How do you calculate your BMI?",
+        answer:
+          "Three steps: weigh yourself in kilograms, measure your height in metres, then divide weight by height squared. For example, 70 kg at 1.75 m: 70 ÷ (1.75 × 1.75) = 22.9. If you measured height in centimetres, divide by 100 first — 175 cm is 1.75 m.",
+      },
+      {
+        question: "What is the metric formula for BMI?",
+        answer:
+          "BMI = weight in kilograms ÷ height in metres squared. Height must be in metres, not centimetres: 60 kg at 1.60 m gives 60 ÷ (1.60 × 1.60) = 23.4. Squaring the centimetre figure directly gives a wrong answer close to zero.",
+      },
+      {
+        question: "How do I calculate BMI using an equation?",
+        answer:
+          "Use the equation BMI = weight ÷ height², with weight in kilograms and height in metres. In imperial units the same equation is BMI = 703 × weight in pounds ÷ height in inches² — for 154 lb at 5 ft 9 in (69 in), that is 703 × 154 ÷ 69² ≈ 22.7, the same answer as the metric version.",
       },
     ],
     related: ["bmi-calculator", "age-calculator"],

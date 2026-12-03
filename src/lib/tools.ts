@@ -266,11 +266,11 @@ export const tools: ToolDefinition[] = [
     href: "/calculators/bmi-calculator/",
     locale: "en",
     description: "Check adult BMI using metric or imperial measurements.",
-    keywords: ["bmi", "body mass index", "weight", "height"],
+    keywords: ["bmi", "body mass index", "weight", "height", "bmi formula", "calculate bmi formula"],
     related: ["age-calculator", "cgpa-to-percentage"],
     live: true,
     h1: "BMI Calculator — Body Mass Index (WHO & Indian ICMR Scales)",
-    seoTitle: "BMI Calculator — Metric & Imperial, WHO Scale | Tulyro",
+    seoTitle: "BMI Calculator — BMI Formula, Metric & Imperial | Tulyro",
     seoDescription:
       "Free BMI calculator: check adult BMI from height and weight in metric or imperial units, with WHO and Indian ICMR cutoffs and a healthy weight range.",
   },

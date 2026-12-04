@@ -387,7 +387,7 @@ export const guides: Guide[] = [
     title: "CGPA to Percentage: The CBSE ×9.5 Rule, Explained",
     seoTitle: "CGPA to Percentage — The CBSE ×9.5 Rule Explained | Tulyro",
     seoDescription:
-      "CGPA × 9.5 gives an estimated percentage under the CBSE convention: 8.0 CGPA is about 76%. Learn why it is an estimate, and when your own rule differs.",
+      "9.5 CGPA is 90.25% under the CBSE ×9.5 rule (estimated). Worked examples for 9.31, 9.4 and more — learn why it is an estimate, and when your own rule differs.",
     href: "/guides/cgpa-to-percentage-cbse-9-5-rule/",
     intro: [
       <>
@@ -556,6 +556,19 @@ export const guides: Guide[] = [
         question: "Which is better to report, CGPA or percentage?",
         answer:
           "Report what the form asks for. If it accepts both, report the CGPA plus the estimated percentage with the rule you used.",
+      },
+      {
+        question: "What is 9.5 CGPA in percentage?",
+        answer: "9.5 × 9.5 = 90.25%, estimated under the CBSE ×9.5 convention. Under the UGC ×10 scale the same CGPA is 95.00% — the percentage depends on which rule your institution uses.",
+      },
+      {
+        question: "What is 9.31 CGPA in percentage?",
+        answer: "9.31 × 9.5 = 88.45%, estimated under the CBSE ×9.5 convention. Under the UGC ×10 scale the same CGPA is 93.10%.",
+      },
+      {
+        question: "How do I convert 9.4 CGPA into percentage?",
+        answer:
+          "Multiply by 9.5 under the CBSE convention: 9.4 × 9.5 = 89.30%, estimated. Under the UGC ×10 scale the same CGPA is 94.00%. Enter 9.4 in the CGPA Calculator and pick your institution's formula to get the matching figure.",
       },
       {
         question: "Why do different sites give different percentages?",

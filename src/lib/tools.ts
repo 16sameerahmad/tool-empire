@@ -281,13 +281,13 @@ export const tools: ToolDefinition[] = [
     href: "/calculators/cgpa-to-percentage/",
     locale: "en",
     description: "Convert a 10-point CGPA using the CBSE 9.5 convention.",
-    keywords: ["cgpa", "percentage", "marks", "cbse"],
+    keywords: ["cgpa", "percentage", "marks", "cbse", "9.5 cgpa to percentage", "cgpa to percentage"],
     related: ["age-calculator", "word-counter"],
     live: true,
     h1: "CGPA to Percentage Calculator — CBSE 9.5, UGC 10-Point & Indian Universities",
-    seoTitle: "CGPA to Percentage — CBSE ×9.5 Formula | Tulyro",
+    seoTitle: "9.5 CGPA to Percentage — CBSE ×9.5 Formula | Tulyro",
     seoDescription:
-      "Convert 10-point CGPA to percentage with CBSE ×9.5, UGC, VTU and Mumbai University formulas. Free, instant, private — no signup, results in your browser.",
+      "9.5 CGPA is 90.25% under the CBSE ×9.5 rule. Convert any 10-point CGPA to percentage — UGC, VTU and Mumbai formulas too. Free, instant, private.",
   },
   {
     id: "word-counter",

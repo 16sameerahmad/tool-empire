@@ -343,6 +343,106 @@
           "permanent": true
         },
         {
+          "source": "/guides/pdf-to-word-converter-online-free",
+          "destination": "/tools/pdf-to-word/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/pdf-to-word-converter-online-free/",
+          "destination": "/tools/pdf-to-word/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/age-calculator-by-date-of-birth-online",
+          "destination": "/calculators/age-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/age-calculator-by-date-of-birth-online/",
+          "destination": "/calculators/age-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-calculator-with-part-payment",
+          "destination": "/guides/emi-prepayment-explained/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-calculator-with-part-payment/",
+          "destination": "/guides/emi-prepayment-explained/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/home-loan-vs-personal-loan-which-is-better",
+          "destination": "/guides/emi-vs-mortgage-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/home-loan-vs-personal-loan-which-is-better/",
+          "destination": "/guides/emi-vs-mortgage-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/uuid-generator-online",
+          "destination": "/tools/uuid-generator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/uuid-generator-online/",
+          "destination": "/tools/uuid-generator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-to-calculate-emi-on-a-home-loan",
+          "destination": "/guides/how-to-calculate-emi/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/how-to-calculate-emi-on-a-home-loan/",
+          "destination": "/guides/how-to-calculate-emi/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-calculator-with-prepayment",
+          "destination": "/guides/emi-prepayment-explained/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/emi-calculator-with-prepayment/",
+          "destination": "/guides/emi-prepayment-explained/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/word-to-pdf-converter-free-online",
+          "destination": "/tools/pdf-tools/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/word-to-pdf-converter-free-online/",
+          "destination": "/tools/pdf-tools/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/loan-eligibility-calculator-online",
+          "destination": "/calculators/emi-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/loan-eligibility-calculator-online/",
+          "destination": "/calculators/emi-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/age-calculator",
+          "destination": "/calculators/age-calculator/",
+          "permanent": true
+        },
+        {
+          "source": "/guides/age-calculator/",
+          "destination": "/calculators/age-calculator/",
+          "permanent": true
+        },
+        {
           "source": "/:path*",
           "has": [
                 {

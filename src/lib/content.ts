@@ -840,6 +840,7 @@ export const content: Record<string, ToolContent> = {
       { question: "Are online voices private?", answer: "Some browser voices may send text to the browser vendor's servers." },
       { question: "What is the text limit?", answer: "The text area accepts up to 10,000 characters." },
       { question: "How do I make my computer read text aloud?", answer: "Paste your text into the box on this page, pick a voice and speed, then press Play. Your browser's built-in voices read the text aloud — nothing needs installing and no audio file is created. If no voices appear, the page explains that your browser does not support text to speech." },
+      { question: "Does this tool use the Web Speech API?", answer: "Yes. It is built on the browser's Web Speech API — window.speechSynthesis and SpeechSynthesisUtterance. Enter up to 10,000 characters, pick a voice, choose a speed from 0.5× to 2×, and press Play. Long passages are split into chunks of no more than 200 characters so browsers do not cut off long utterances. No audio file is created and nothing is sent to a server by our code." },
     ]),
     guides: [
       { label: "How Browser Text-to-Speech Works (Web Speech API Guide & Pacing)", href: "/guides/how-browser-text-to-speech-web-speech-api-works/" },

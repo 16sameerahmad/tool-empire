@@ -311,7 +311,7 @@ export const tools: ToolDefinition[] = [
     href: "/text/text-to-speech/",
     locale: "en",
     description: "Read text aloud with voices already available in your browser.",
-    keywords: ["text to speech", "tts", "read aloud", "voice"],
+    keywords: ["text to speech", "tts", "read aloud", "voice", "web speech api", "web speech"],
     related: ["word-counter", "fancy-text-generator"],
     live: true,
     h1: "Text to Speech — Read Text Aloud in Your Browser",

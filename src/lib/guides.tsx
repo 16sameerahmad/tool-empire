@@ -2086,10 +2086,10 @@ export const guides: Guide[] = [
   },
   {
     slug: "how-browser-text-to-speech-web-speech-api-works",
-    title: "How Browser Text-to-Speech Works: Unlimited Reading Without Cloud Paywalls",
-    seoTitle: "Browser Text-to-Speech — How It Works | Tulyro",
+    title: "How Browser Text-to-Speech Works — The Web Speech API, Explained",
+    seoTitle: "Web Speech API — Browser Text-to-Speech Explained | Tulyro",
     seoDescription:
-      "Discover how native browser text-to-speech reads unlimited words offline without cloud paywalls, optimal WPM listening speeds, and how to proofread by ear.",
+      "Web Speech API explained: how your browser reads text aloud with window.speechSynthesis — free, offline, no character fees. Voices, speeds and code.",
     href: "/guides/how-browser-text-to-speech-web-speech-api-works/",
     intro: [
       <>
@@ -2218,6 +2218,21 @@ export const guides: Guide[] = [
         question: "Why does playback stop in the middle of a long document?",
         answer:
           "Some browsers pause or drop very long utterances, and mobile browsers may stop speech when the tab goes to background or the screen locks. The reliable fix is to split the text into paragraph-sized chunks and queue them, and to keep the tab in the foreground while listening. Shorter chunks also make it easy to resume from where you stopped.",
+      },
+      {
+        question: "What is the Web Speech API?",
+        answer:
+          "The Web Speech API is the W3C browser API for speech: window.speechSynthesis turns text into spoken audio using voices already on your device, and SpeechRecognition (where supported) turns speech into text. It needs no API key, no account and no server — the page calls the browser, and the browser calls the operating system's speech engine.",
+      },
+      {
+        question: "How do I use the Web Speech API in JavaScript?",
+        answer:
+          "Three calls cover the basics: create a SpeechSynthesisUtterance with your text, pick a voice from speechSynthesis.getVoices(), then call speechSynthesis.speak(utterance). Wait for the voiceschanged event before choosing a voice — reading the list too early returns an empty array in Chrome. Set rate, pitch and volume on the utterance; rate runs from 0.5× to 2.0×.",
+      },
+      {
+        question: "Is the Web Speech API free?",
+        answer:
+          "Yes. It is built into the browser, so there is no API key, no account and no per-character fee. Voices supplied by the operating system work offline and cost nothing; the only exception is a browser voice marked online, which the browser vendor provides over the network. Our reader sends nothing to any server — the only network use is the browser vendor's own online voice, if you pick one.",
       },
     ],
     related: ["text-to-speech", "word-counter", "fancy-text-generator"],

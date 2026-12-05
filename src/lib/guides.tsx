@@ -937,9 +937,9 @@ export const guides: Guide[] = [
   {
     slug: "calculate-age-in-excel",
     title: "Calculate Age in Excel: 3 Formulas That Work",
-    seoTitle: "Calculate Age in Excel — DATEDIF & YEARFRAC | Tulyro",
+    seoTitle: "Convert Date of Birth to Age in Excel — DATEDIF | Tulyro",
     seoDescription:
-      "DATEDIF gives exact years, months and days: =DATEDIF(A2,TODAY(),\"Y\"). YEARFRAC gives decimals. Plus the 30-second rough method and common errors.",
+      "Converting a date of birth to age in Excel: =DATEDIF(A2,TODAY(),\"Y\") gives exact years. YEARFRAC gives decimals, plus the rough method and common errors.",
     href: "/guides/calculate-age-in-excel/",
     intro: [
       <>
@@ -1080,6 +1080,21 @@ export const guides: Guide[] = [
         question: "Do these formulas work in Google Sheets?",
         answer:
           "Yes. DATEDIF, YEARFRAC and TODAY() all work in Google Sheets exactly as shown here.",
+      },
+      {
+        question: "How do I convert a date of birth to age in Excel?",
+        answer:
+          "Put the date of birth in a cell, say A2, then use =DATEDIF(A2,TODAY(),\"Y\") for full years. Add =DATEDIF(A2,TODAY(),\"YM\") for leftover months and =DATEDIF(A2,TODAY(),\"MD\") for leftover days. For 15 June 1990 measured on 15 October 2026 that gives 36 years, 4 months, 0 days.",
+      },
+      {
+        question: "How do I calculate age in Excel without DATEDIF?",
+        answer:
+          "Use =YEARFRAC(A2,TODAY(),1) for a decimal age — about 36.33 for our example — or =INT((TODAY()-A2)/365.25) for a rough whole number. YEARFRAC counts actual days, so it stays honest in leap years; the /365.25 shortcut can land a day off near birthdays.",
+      },
+      {
+        question: "How do I convert a whole column of birth dates to ages in Excel?",
+        answer:
+          "Put the first birth date in A2, write the formula in B2, then copy B2 down the column — Excel adjusts the row for each date automatically. Use the combined one-cell formula from this guide if you want \"36 years, 4 months, 0 days\" in a single cell instead of three separate columns.",
       },
     ],
     related: ["age-calculator", "bmi-calculator"],

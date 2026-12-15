@@ -11,12 +11,15 @@ function base64ToBytes(value: string): Uint8Array {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
-export function encodeB64(text: string): string {
-  return bytesToBase64(new TextEncoder().encode(text));
+export function encodeB64(text: string, options?: { urlSafe?: boolean }): string {
+  const encoded = bytesToBase64(new TextEncoder().encode(text));
+  // RFC 4648 §5 URL-safe alphabet: "-" and "_" replace "+" and "/", padding omitted.
+  return options?.urlSafe ? encoded.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : encoded;
 }
 
 export function decodeB64(text: string): string | { error: string } {
-  const normalized = text.replace(/\s/g, "");
+  // Accept both the standard and URL-safe (RFC 4648 §5) alphabets.
+  const normalized = text.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/");
   if (!normalized) return "";
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.replace(/=/g, "").length % 4 === 1) return { error: "This is not valid Base64." };
   const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");

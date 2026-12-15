@@ -19,9 +19,9 @@ function guideHrefsFromSource(): string[] {
 }
 
 describe("seo audit guards", () => {
-  it("sitemap formula covers every indexable page exactly once (96 URLs)", () => {
+  it("sitemap formula covers every indexable page exactly once (97 URLs)", () => {
     const guides = guideHrefsFromSource();
-    expect(guides).toHaveLength(31);
+    expect(guides).toHaveLength(32);
     const liveTools = tools.filter((t) => t.live);
     expect(liveTools).toHaveLength(53);
     const pages = [
@@ -40,8 +40,8 @@ describe("seo audit guards", () => {
       "/contact/",
       ...liveTools.map((t) => t.href),
     ];
-    expect(pages).toHaveLength(96);
-    expect(new Set(pages).size).toBe(96);
+    expect(pages).toHaveLength(97);
+    expect(new Set(pages).size).toBe(97);
     for (const p of pages) {
       expect(p).toMatch(/^\/([a-z0-9\-]+\/)*$/);
       expect(p).not.toContain("/embed/");

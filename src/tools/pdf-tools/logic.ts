@@ -227,10 +227,12 @@ export async function splitPdf(
     throw new Error("None of the specified page numbers exist in the PDF");
   }
 
-  const copiedPages = await outDoc.copyPages(srcDoc, zeroBasedIndices);
-  for (let i = 0; i < copiedPages.length; i++) {
-    outDoc.addPage(copiedPages[i]);
-    onProgress?.(i + 1, copiedPages.length);
+  // Copy one page at a time (not one copyPages batch) so a repeated page
+  // number becomes a separate copy in the output, in the typed order.
+  for (let i = 0; i < zeroBasedIndices.length; i++) {
+    const [copiedPage] = await outDoc.copyPages(srcDoc, [zeroBasedIndices[i]]);
+    outDoc.addPage(copiedPage);
+    onProgress?.(i + 1, zeroBasedIndices.length);
   }
 
   const outBytes = await outDoc.save();

@@ -22,7 +22,7 @@ export const guides: Guide[] = [
   {
     slug: "how-to-calculate-emi",
     title: "How to Calculate EMI by Hand",
-    seoTitle: "How to Calculate EMI by Hand — Formula & Example | Tulyro",
+    seoTitle: "How to Calculate EMI Formula — Steps & Example | Tulyro",
     seoDescription:
       "Learn the EMI formula with a worked example: ₹1,00,000 at 12% for 12 months is ₹8,884.88 a month. See each step, plus the zero-interest case.",
     href: "/guides/how-to-calculate-emi/",
@@ -223,6 +223,21 @@ export const guides: Guide[] = [
         question: "Can I calculate EMI without a calculator?",
         answer:
           "Yes. The worked examples on this page show each step. For comparing offers, a calculator is faster and less error-prone.",
+      },
+      {
+        question: "How do I calculate EMI using the formula?",
+        answer:
+          "Four steps. First, take the loan amount P. Second, turn the annual rate into a monthly rate: r = annual rate ÷ 12 ÷ 100. Third, count the monthly payments n. Fourth, plug them into EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1). Check it against the worked example above: ₹1,00,000 at 12% for 12 months gives r = 0.01, n = 12, and an EMI of ₹8,884.88 a month.",
+      },
+      {
+        question: "How is EMI calculated?",
+        answer:
+          "EMI is calculated on a reducing balance: each month the lender charges interest on what you still owe, and the rest of your EMI repays principal. So the interest portion of every EMI shrinks while the principal portion grows, even though the EMI itself stays the same. The formula EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1) is what produces that fixed payment, with r the monthly rate and n the number of months.",
+      },
+      {
+        question: "What does a 10.55% annual interest rate mean in rupees?",
+        answer:
+          "Divide by 12 and by 100 to get the monthly rate: 10.55 ÷ 12 ÷ 100 = 0.0087917, or 0.8792% a month. On a ₹10,00,000 loan that is ₹8,791.67 of interest in the first month alone. Run the full formula over 5 years (60 months) and the EMI is ₹21,518.68 a month, with total interest of ₹2,91,120.66 over the whole tenure.",
       },
     ],
     related: ["emi-calculator", "mortgage-calculator"],
@@ -2692,8 +2707,13 @@ export const guides: Guide[] = [
         answer:
           "A falling market is when rupee cost averaging does its work: the same instalment buys more units. Stopping an SIP during a fall locks in the higher average cost of earlier instalments and misses the cheaper units. The exception is a genuine cash emergency — never invest money you need within the next year or two.",
       },
+      {
+        question: "Can I invest a lumpsum and start an SIP at the same time?",
+        answer:
+          "Yes — it is a common combination in India: invest a windfall such as a bonus as a lumpsum, and start a monthly SIP from your salary. There is no single combined calculator here, so add the two maturity values. Using this guide's worked example at 12% over 10 years, a ₹6,00,000 lumpsum matures to about ₹18,63,509 and a ₹5,000-a-month SIP to about ₹11,61,695 — together about ₹30,25,204 on ₹12,00,000 invested. The lumpsum calculator and the SIP calculator on this site give the exact figures for your own amounts.",
+      },
     ],
-    related: ["sip-calculator", "ppf-calculator", "emi-calculator"],
+    related: ["sip-calculator", "lumpsum-calculator", "ppf-calculator", "emi-calculator"],
     pillar: { label: "Calculators", href: "/calculators/" },
   },
   {
@@ -5367,6 +5387,284 @@ export const guides: Guide[] = [
     ],
     related: ["percentage-calculator", "gst-calculator", "emi-calculator"],
     pillar: { label: "All Calculators", href: "/calculators/" },
+  },
+  {
+    slug: "how-ppf-interest-works-and-ppf-vs-sip",
+    title: "How PPF Interest Works — and PPF vs SIP, With Real Numbers",
+    seoTitle: "How PPF Interest Works — PPF vs SIP at 7.1% | Tulyro",
+    seoDescription:
+      "PPF pays 7.1% compounded annually, but interest is calculated on your lowest balance between the 5th and month-end. ₹1.5 lakh a year for 15 years becomes ₹40,68,209 — see the math, the 5th-of-month rule, and PPF vs SIP.",
+    href: "/guides/how-ppf-interest-works-and-ppf-vs-sip/",
+    intro: [
+      <>
+        The Public Provident Fund pays 7.1% a year, compounded annually, and every rupee of interest
+        and maturity is tax-free. Those two sentences explain most of PPF&apos;s popularity. The part
+        almost nobody explains is how the interest is actually calculated — on the lowest balance in
+        your account between the 5th and the last day of each month — and that one detail decides
+        whether the same ₹1,50,000 a year becomes ₹40,68,209 or ₹37,98,515 after 15 years. That is a
+        ₹2,69,695 difference for depositing on the 4th instead of the 6th. This guide does the maths
+        out loud, then puts PPF next to an SIP with the same monthly money so you can see what the
+        safety actually costs.
+      </>,
+    ],
+    cta: { label: "Try the PPF Calculator", href: "/calculators/ppf-calculator/" },
+    sections: [
+      {
+        heading: "What is PPF, in one paragraph?",
+        body: [
+          <>
+            PPF is a government-backed, long-term savings scheme open to any resident Indian
+            individual. You can open an account at most banks or a post office, deposit between ₹500
+            and ₹1,50,000 per financial year, and the account runs for 15 years, counted from the end
+            of the financial year in which you opened it. The interest rate is set by the Government
+            of India and reviewed every quarter — it has been 7.1% a year since April 2020, including
+            the October–December 2026 quarter. After 15 years you can extend the account in blocks of
+            five years, with or without fresh deposits, for as long as you like.
+          </>,
+          <>
+            The ₹1,50,000 annual ceiling is per person across all your PPF accounts, including one you
+            run for a minor child. Anything deposited above it earns no interest and gets no tax
+            benefit. The minimum matters too: skip the ₹500 in a year and the account goes dormant,
+            revived only by paying a ₹50 penalty per missed year plus the ₹500 minimum for each of
+            those years.
+          </>,
+        ],
+      },
+      {
+        heading: "How PPF interest is actually calculated",
+        body: [
+          <>
+            Two rules govern the interest, and both are easy to miss. First, interest is compounded
+            annually and credited once a year, on 31 March. Second — the important one — each
+            month&apos;s interest is calculated on the lowest balance in the account between the 5th
+            and the last day of that month. Money deposited after the 5th earns nothing for that
+            month. Money withdrawn after the 5th still earns interest for that month, because the
+            lowest balance was measured before the withdrawal.
+          </>,
+          <>
+            A concrete example. Your balance is ₹1,00,000 on 1 April. You deposit ₹50,000 on the 3rd
+            of the month. Your lowest balance between the 5th and the 30th is ₹1,50,000, so that
+            month earns interest on the full ₹1,50,000. Deposit the same ₹50,000 on the 7th instead and
+            the lowest balance that month is ₹1,00,000 — the ₹50,000 sits idle until next month. The
+            lost interest for that one month is ₹50,000 × 7.1% ÷ 12 = ₹295.83. Small in one month;
+            over 15 years of deposits, the habit is worth lakhs, as the worked example below shows.
+          </>,
+          <>
+            The practical rule is simple: deposit before the 5th of the month, every month — and if
+            you deposit once a year, do it in the first week of April, so the whole year&apos;s money
+            earns interest for the whole year.
+          </>,
+        ],
+      },
+      {
+        heading: "Worked example: ₹1,50,000 a year for 15 years",
+        body: [
+          <>
+            Deposit the full ₹1,50,000 at the start of each financial year — in the first week of
+            April, so it counts from day one — at 7.1% compounded annually. Each year&apos;s interest
+            is 7.1% of the balance after that year&apos;s deposit, and the interest joins the balance
+            for the next year. That is the whole calculation, repeated 15 times:
+          </>,
+          <div key="ppf-15-year-table-wrap" className="overflow-x-auto">
+            <table className="w-full border-collapse overflow-hidden rounded-xl text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="border border-outline-variant/60 p-3">Year</th>
+                <th className="border border-outline-variant/60 p-3">Deposited so far</th>
+                <th className="border border-outline-variant/60 p-3">Interest that year</th>
+                <th className="border border-outline-variant/60 p-3">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className="border border-outline-variant/60 p-3">1</td><td className="border border-outline-variant/60 p-3">₹1,50,000</td><td className="border border-outline-variant/60 p-3">₹10,650.00</td><td className="border border-outline-variant/60 p-3">₹1,60,650.00</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">2</td><td className="border border-outline-variant/60 p-3">₹3,00,000</td><td className="border border-outline-variant/60 p-3">₹22,056.15</td><td className="border border-outline-variant/60 p-3">₹3,32,706.15</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">3</td><td className="border border-outline-variant/60 p-3">₹4,50,000</td><td className="border border-outline-variant/60 p-3">₹34,272.14</td><td className="border border-outline-variant/60 p-3">₹5,16,978.29</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">5</td><td className="border border-outline-variant/60 p-3">₹7,50,000</td><td className="border border-outline-variant/60 p-3">₹61,367.70</td><td className="border border-outline-variant/60 p-3">₹9,25,701.44</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">10</td><td className="border border-outline-variant/60 p-3">₹15,00,000</td><td className="border border-outline-variant/60 p-3">₹1,47,842.02</td><td className="border border-outline-variant/60 p-3">₹22,30,123.98</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">15</td><td className="border border-outline-variant/60 p-3">₹22,50,000</td><td className="border border-outline-variant/60 p-3">—</td><td className="border border-outline-variant/60 p-3">₹40,68,209.22</td></tr>
+            </tbody>
+            </table>
+          </div>,
+          <>
+            After 15 years you have put in ₹22,50,000 and the account holds ₹40,68,209.22 — interest
+            of ₹18,18,209.22, all of it tax-free. Notice year 10: the interest that year alone,
+            ₹1,47,842, is nearly the whole annual deposit. That is compounding doing the heavy
+            lifting in the second half, and it is why starting early matters more than depositing
+            more.
+          </>,
+          <>
+            Now the same deposits made at the end of each financial year instead of the start: the
+            maturity is ₹37,98,514.68. The difference is ₹2,69,694.54 — about 12% of everything you
+            deposited — for the habit of depositing in April instead of March. Run your own amounts
+            through our{" "}
+            <Link href="/calculators/ppf-calculator/" className="text-primary underline">
+              PPF Calculator
+            </Link>
+            ; the timing assumption is the first thing to check on any calculator, because it moves
+            the answer by lakhs.
+          </>,
+        ],
+      },
+      {
+        heading: "What happens after 15 years?",
+        body: [
+          <>
+            At maturity you have three choices: withdraw the whole amount tax-free, extend in
+            five-year blocks while continuing to deposit, or extend in five-year blocks without fresh
+            deposits and let the balance keep compounding. The extension is where the numbers get
+            large. Keep depositing ₹1,50,000 a year for ten more years — 25 years in total — and the
+            balance reaches ₹1,03,08,014.97 on ₹37,50,000 deposited. That is ₹65,58,014.97 of
+            tax-free interest, more than 1.7 times what you put in.
+          </>,
+          <>
+            You are not locked out for the full 15 years. From the third financial year you can take a
+            loan against the account, up to 25% of the balance at the end of the second preceding
+            year, at 1% above the PPF rate; the loan window closes in the sixth year. From the seventh
+            financial year you can make a partial withdrawal — up to 50% of the balance at the end of
+            the fourth preceding year or the preceding year, whichever is lower — once a year. Both
+            exist for genuine emergencies; using them routinely defeats the compounding shown above.
+          </>,
+        ],
+      },
+      {
+        heading: "PPF vs SIP: the same money, a different machine",
+        body: [
+          <>
+            PPF and an SIP are not two versions of the same thing. PPF is a government-guaranteed
+            deposit with a fixed rate and a 15-year lock-in. An SIP is a monthly instalment into a
+            market-linked mutual fund: the return is not guaranteed, the money is accessible, and the
+            value can fall. The honest comparison holds the money equal and says the return
+            assumption out loud. Take ₹12,500 a month — the same ₹1,50,000 a year as the PPF example
+            above — for 15 years:
+          </>,
+          <div key="ppf-vs-sip-table-wrap" className="overflow-x-auto">
+            <table className="w-full border-collapse overflow-hidden rounded-xl text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="border border-outline-variant/60 p-3"></th>
+                <th className="border border-outline-variant/60 p-3">PPF</th>
+                <th className="border border-outline-variant/60 p-3">SIP at 12% (assumed)</th>
+                <th className="border border-outline-variant/60 p-3">SIP at 7.1% (assumed)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className="border border-outline-variant/60 p-3">Invested over 15 years</td><td className="border border-outline-variant/60 p-3">₹22,50,000</td><td className="border border-outline-variant/60 p-3">₹22,50,000</td><td className="border border-outline-variant/60 p-3">₹22,50,000</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Value after 15 years</td><td className="border border-outline-variant/60 p-3">₹40,68,209</td><td className="border border-outline-variant/60 p-3">₹63,07,200</td><td className="border border-outline-variant/60 p-3">₹40,20,301</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Gain</td><td className="border border-outline-variant/60 p-3">₹18,18,209</td><td className="border border-outline-variant/60 p-3">₹40,57,200</td><td className="border border-outline-variant/60 p-3">₹17,70,301</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Tax on the gain</td><td className="border border-outline-variant/60 p-3">Nil — fully exempt</td><td className="border border-outline-variant/60 p-3">12.5% LTCG above ₹1.25 lakh a year (equity funds)</td><td className="border border-outline-variant/60 p-3">12.5% LTCG above ₹1.25 lakh a year (equity funds)</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Guaranteed?</td><td className="border border-outline-variant/60 p-3">Yes — government-backed</td><td className="border border-outline-variant/60 p-3">No — market-linked</td><td className="border border-outline-variant/60 p-3">No — market-linked</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Access before 15 years</td><td className="border border-outline-variant/60 p-3">Loan from year 3, partial withdrawal from year 7</td><td className="border border-outline-variant/60 p-3">Any time (exit load may apply)</td><td className="border border-outline-variant/60 p-3">Any time (exit load may apply)</td></tr>
+            </tbody>
+            </table>
+          </div>,
+          <>
+            Two readings of the same table. First, at the often-quoted 12% assumed return, the SIP
+            ends about ₹22 lakh ahead of PPF — but 12% is an assumption, not a promise: equity
+            returns vary year to year, and a bad sequence early on can leave the SIP below PPF for
+            years. Second, at the same 7.1% rate, PPF actually ends slightly ahead of the SIP
+            (₹40,68,209 vs ₹40,20,301), because the full year&apos;s deposit starts earning in April
+            while SIP money trickles in month by month — and PPF keeps all of it, while the SIP gain
+            is taxed. The gap between PPF and SIP is the price of the guarantee, and it is smaller
+            than the headline comparison suggests once tax and timing are counted.
+          </>,
+          <>
+            If you want the SIP numbers for your own amounts, use the{" "}
+            <Link href="/calculators/sip-calculator/" className="text-primary underline">
+              SIP Calculator
+            </Link>
+            , and read{" "}
+            <Link href="/guides/sip-vs-lumpsum/" className="text-primary underline">
+              SIP vs Lumpsum
+            </Link>{" "}
+            for how market timing changes the answer. For measuring the SIP return itself,{" "}
+            <Link href="/guides/cagr-vs-xirr-in-mutual-funds/" className="text-primary underline">
+              CAGR vs XIRR
+            </Link>{" "}
+            explains which metric fits staggered monthly investments.
+          </>,
+        ],
+      },
+      {
+        heading: "Tax: the EEE advantage, and the old-regime catch",
+        body: [
+          <>
+            PPF is one of the few fully EEE instruments left in India: exempt at all three stages.
+            Deposits up to ₹1,50,000 a year qualify for deduction under Section 80C, the interest
+            earned each year is exempt from tax, and the maturity amount is exempt too. No other
+            mainstream fixed-income product gives you all three.
+          </>,
+          <>
+            The catch is the regime. The Section 80C deduction exists only under the old tax regime.
+            If you file under the new regime, your PPF deposits give you no deduction — but the
+            interest and the maturity amount stay tax-free either way, because that exemption does
+            not depend on the regime. So under the new regime PPF is still worth having for the
+            tax-free compounding; it just no longer reduces your taxable income on the way in.
+          </>,
+          <>
+            Compare that with an equity SIP: gains above ₹1.25 lakh in a financial year are taxed at
+            12.5% as long-term capital gains (units held over 12 months), and shorter holdings at
+            20%. On the 15-year example above, the SIP&apos;s ₹40,57,200 gain at 12% would face a
+            material tax bill at withdrawal, while PPF&apos;s ₹18,18,209 faces none. Tax alone does
+            not close the return gap, but it narrows it — and for someone in a high bracket, it
+            narrows it a lot.
+          </>,
+        ],
+      },
+      {
+        heading: "When to pick which",
+        body: [
+          <>
+            Pick PPF for the part of your money that must be there: the retirement core, a
+            child&apos;s education fund, or any goal where a market fall in the wrong year would be a
+            disaster. Its 7.1% is modest, but it is certain, tax-free, and it compounds for as long
+            as you keep extending. Pick an SIP for the part that can wait out a bad decade — money
+            you will not need for 10 to 15 years and can watch fall 30% without panic-selling. Most
+            people need both: PPF as the floor, SIP as the upside.
+          </>,
+          <>
+            Three habits decide most of the outcome. Deposit before the 5th of the month, or in the
+            first week of April for a yearly deposit — worth ₹2,69,695 over 15 years on the maximum
+            deposit. Never let the account go dormant over a missed ₹500. And do not treat the 15
+            years as a deadline: the extension blocks are where a ₹40 lakh account becomes a ₹1 crore
+            account, still tax-free. The scheme rewards patience more than it rewards large deposits.
+          </>,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "What is the current PPF interest rate?",
+        answer:
+          "7.1% per annum, compounded annually and credited on 31 March. The rate is set by the Government of India and reviewed every quarter; it has been 7.1% since April 2020, including the October–December 2026 quarter.",
+      },
+      {
+        question: "How much will I get if I invest ₹1.5 lakh per year in PPF for 15 years?",
+        answer:
+          "₹40,68,209, if you deposit the full ₹1,50,000 at the start of each financial year (first week of April) at 7.1%. You invest ₹22,50,000 and earn ₹18,18,209 of tax-free interest. Depositing at the end of each year instead gives ₹37,98,515 — ₹2,69,695 less.",
+      },
+      {
+        question: "Why should I deposit in PPF before the 5th of the month?",
+        answer:
+          "PPF interest for a month is calculated on the lowest balance between the 5th and the last day of the month. A ₹50,000 deposit made on the 7th instead of the 3rd earns nothing that month — ₹295.83 of lost interest in that month alone at 7.1%.",
+      },
+      {
+        question: "Is PPF interest tax-free?",
+        answer:
+          "Yes, completely. PPF is EEE: deposits qualify for a Section 80C deduction (old tax regime only), the yearly interest is exempt, and the maturity amount is exempt. Under the new tax regime there is no 80C deduction, but the interest and maturity stay tax-free.",
+      },
+      {
+        question: "Can I withdraw from PPF before 15 years?",
+        answer:
+          "Partially. From the third financial year you can take a loan of up to 25% of the balance at 1% above the PPF rate, until the sixth year. From the seventh financial year you can withdraw up to 50% of the balance (the lower of the balance at the end of the fourth preceding year or the preceding year), once a year.",
+      },
+      {
+        question: "Is PPF better than SIP?",
+        answer:
+          "For guaranteed, tax-free returns, yes; for higher expected returns, no. The same ₹12,500 a month for 15 years gives ₹40,68,209 in PPF at 7.1% and about ₹63,07,200 in an SIP at an assumed 12% — but 12% is an assumption, not a guarantee, and SIP gains are taxed while PPF gains are not. At the same 7.1% rate, PPF ends slightly ahead (₹40,68,209 vs ₹40,20,301) because the full year's deposit earns from April.",
+      },
+    ],
+    related: ["ppf-calculator", "sip-calculator", "lumpsum-calculator"],
+    pillar: { label: "Calculators", href: "/calculators/" },
   }
 ];
 

@@ -16,6 +16,17 @@ describe("Case Converter Logic", () => {
     expect(toPascalCase(sample)).toBe("HelloWorldTestExample");
   });
 
+  it("preserves acronyms only when the option is on", () => {
+    expect(toPascalCase("HTML parser", { preserveAcronyms: true })).toBe("HTMLParser");
+    expect(toCamelCase("parse HTML response", { preserveAcronyms: true })).toBe("parseHTMLResponse");
+    // First camelCase word stays lowercase per convention.
+    expect(toCamelCase("HTML parser", { preserveAcronyms: true })).toBe("htmlParser");
+    // Off / omitted = byte-identical to the default behaviour.
+    expect(toPascalCase("HTML parser")).toBe("HtmlParser");
+    expect(toCamelCase("parse HTML response", { preserveAcronyms: false })).toBe("parseHtmlResponse");
+    expect(toCamelCase("parse HTML response", {})).toBe("parseHtmlResponse");
+  });
+
   it("converts strings correctly to snake_case and kebab-case", () => {
     expect(toSnakeCase(sample)).toBe("hello_world_test_example");
     expect(toKebabCase(sample)).toBe("hello-world-test-example");

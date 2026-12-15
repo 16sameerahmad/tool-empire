@@ -2875,10 +2875,11 @@ function FancyPanel() {
 
 function Base64Panel() {
   const [mode, setMode] = useState("Encode");
+  const [alphabet, setAlphabet] = useState<"standard" | "urlSafe">("standard");
   const [input, setInput] = useState("");
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
-  const result = input ? (mode === "Encode" ? encodeB64(input) : decodeB64(input)) : "";
+  const result = input ? (mode === "Encode" ? encodeB64(input, { urlSafe: alphabet === "urlSafe" }) : decodeB64(input)) : "";
   const output = typeof result === "string" ? result : "";
   const error = typeof result === "string" ? undefined : result.error;
   const inputBytes = new TextEncoder().encode(input).length;
@@ -2910,6 +2911,16 @@ function Base64Panel() {
             RFC 4648
           </span>
         </div>
+        {mode === "Encode" ? (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setAlphabet("standard")} className={alphabet === "standard" ? buttonClass : secondaryButtonClass}>
+              Standard
+            </button>
+            <button type="button" onClick={() => setAlphabet("urlSafe")} className={alphabet === "urlSafe" ? buttonClass : secondaryButtonClass}>
+              URL-safe
+            </button>
+          </div>
+        ) : null}
         <div>
           <label htmlFor="b64-input" className={labelClass}>
             Source Text / Payload
@@ -4039,6 +4050,7 @@ function GstPanel() {
   const [amount, setAmount] = useState("10000");
   const [rate, setRate] = useState("18");
   const [type, setType] = useState<"exclusive" | "inclusive">("exclusive");
+  const [supplyType, setSupplyType] = useState<"intrastate" | "interstate">("intrastate");
   const [copied, setCopied] = useState(false);
 
   const numAmount = Number(amount) || 0;
@@ -4048,13 +4060,16 @@ function GstPanel() {
     amount: numAmount,
     rate: numRate,
     type,
+    supplyType,
   });
 
   const fmt = (v: number) => "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const handleCopy = () => {
     navigator.clipboard.writeText(
-      `GST Calculation (${type.toUpperCase()}): Net ${fmt(result.netAmount)}, GST (${rate}%) ${fmt(result.gstAmount)} [CGST ${fmt(result.cgst)} + SGST ${fmt(result.sgst)}], Total ${fmt(result.totalAmount)}`
+      supplyType === "interstate"
+        ? `GST Calculation (${type.toUpperCase()}, INTERSTATE): Net ${fmt(result.netAmount)}, GST (${rate}%) ${fmt(result.gstAmount)} [IGST ${fmt(result.igst)}], Total ${fmt(result.totalAmount)}`
+        : `GST Calculation (${type.toUpperCase()}): Net ${fmt(result.netAmount)}, GST (${rate}%) ${fmt(result.gstAmount)} [CGST ${fmt(result.cgst)} + SGST ${fmt(result.sgst)}], Total ${fmt(result.totalAmount)}`
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
@@ -4076,6 +4091,23 @@ function GstPanel() {
           className={type === "inclusive" ? buttonClass : secondaryButtonClass}
         >
           GST Inclusive (Remove GST)
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setSupplyType("intrastate")}
+          className={supplyType === "intrastate" ? buttonClass : secondaryButtonClass}
+        >
+          Intrastate (CGST + SGST)
+        </button>
+        <button
+          type="button"
+          onClick={() => setSupplyType("interstate")}
+          className={supplyType === "interstate" ? buttonClass : secondaryButtonClass}
+        >
+          Interstate (IGST)
         </button>
       </div>
 
@@ -4146,14 +4178,23 @@ function GstPanel() {
           <p className="text-xs text-on-surface-variant font-medium">Net Pre-Tax Value</p>
           <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.netAmount)}</p>
         </div>
-        <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
-          <p className="text-xs text-on-surface-variant font-medium">CGST ({numRate / 2}%)</p>
-          <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.cgst)}</p>
-        </div>
-        <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
-          <p className="text-xs text-on-surface-variant font-medium">SGST ({numRate / 2}%)</p>
-          <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.sgst)}</p>
-        </div>
+        {supplyType === "interstate" ? (
+          <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
+            <p className="text-xs text-on-surface-variant font-medium">IGST ({numRate}%)</p>
+            <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.igst)}</p>
+          </div>
+        ) : (
+          <>
+            <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
+              <p className="text-xs text-on-surface-variant font-medium">CGST ({numRate / 2}%)</p>
+              <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.cgst)}</p>
+            </div>
+            <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
+              <p className="text-xs text-on-surface-variant font-medium">SGST ({numRate / 2}%)</p>
+              <p className="text-xl font-bold text-on-surface mt-1">{fmt(result.sgst)}</p>
+            </div>
+          </>
+        )}
         <div className="rounded-lg bg-surface-container-lowest p-4 border border-outline-variant">
           <p className="text-xs text-on-surface-variant font-medium">Total Gross Value</p>
           <p className="text-xl font-bold text-primary mt-1">{fmt(result.totalAmount)}</p>
@@ -7276,13 +7317,14 @@ function JsonFormatterPanel() {
   const [input, setInput] = useState('{\n  "title": "Tulyro",\n  "status": "online",\n  "count": 42\n}');
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [indent, setIndent] = useState(2);
+  const [indent, setIndent] = useState<number | "\t">(2);
+  const [sortKeys, setSortKeys] = useState(false);
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ charCount?: number; byteSize?: number } | null>(null);
 
   const format = useCallback(async (min = false) => {
     const { processJson } = await import("@/tools/json-formatter/logic");
-    const r = processJson(input, indent);
+    const r = processJson(input, indent, { sortKeys });
     if (r.valid) {
       setOutput(min ? (r.minified ?? "") : (r.formatted ?? ""));
       setError(null);
@@ -7292,7 +7334,7 @@ function JsonFormatterPanel() {
       setOutput("");
       setStats(null);
     }
-  }, [input, indent]);
+  }, [input, indent, sortKeys]);
 
   useEffect(() => {
     void format(false);
@@ -7325,14 +7367,23 @@ function JsonFormatterPanel() {
             Minify
           </button>
           <select
-            value={indent}
-            onChange={(e) => setIndent(Number(e.target.value))}
+            value={indent === "\t" ? "tab" : indent}
+            onChange={(e) => setIndent(e.target.value === "tab" ? "\t" : Number(e.target.value))}
             aria-label="Indentation"
             className="text-xs p-1.5 rounded border bg-card"
           >
             <option value={2}>2 spaces</option>
             <option value={4}>4 spaces</option>
+            <option value="tab">Tab</option>
           </select>
+          <button
+            type="button"
+            aria-pressed={sortKeys}
+            className={sortKeys ? "px-3 py-1.5 bg-primary text-primary-foreground rounded text-xs font-medium hover:opacity-90" : "px-3 py-1.5 border rounded text-xs font-medium hover:bg-muted"}
+            onClick={() => setSortKeys((v) => !v)}
+          >
+            Sort keys
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -7518,19 +7569,29 @@ function UuidGeneratorPanel() {
 
 function CaseConverterPanel() {
   const [input, setInput] = useState("convert this text to any case format");
+  const [preserveAcronyms, setPreserveAcronyms] = useState(false);
+  const isAcronym = (w: string) => /^[A-Z]{2,}$/.test(w);
 
   const camel = input
     .replace(/[^a-zA-Z0-9]+/g, " ")
     .trim()
     .split(/\s+/)
-    .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+    .map((w, i) => {
+      if (i === 0) return w.toLowerCase();
+      if (preserveAcronyms && isAcronym(w)) return w;
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    })
     .join("");
 
   const pascal = input
     .replace(/[^a-zA-Z0-9]+/g, " ")
     .trim()
     .split(/\s+/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .map((w) =>
+      preserveAcronyms && isAcronym(w)
+        ? w
+        : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+    )
     .join("");
 
   const snake = input
@@ -7592,6 +7653,17 @@ function CaseConverterPanel() {
           placeholder="Type or paste text to convert..."
           className="w-full h-24 p-3 font-mono text-sm rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
         />
+      </div>
+
+      <div>
+        <button
+          type="button"
+          aria-pressed={preserveAcronyms}
+          onClick={() => setPreserveAcronyms((v) => !v)}
+          className={preserveAcronyms ? "px-3 py-1.5 bg-primary text-primary-foreground rounded text-xs font-medium hover:opacity-90" : "px-3 py-1.5 border rounded text-xs font-medium hover:bg-muted"}
+        >
+          Preserve acronyms
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

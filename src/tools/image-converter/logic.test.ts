@@ -70,8 +70,11 @@ describe("parsePageRanges", () => {
     expect(parsePageRanges("1-3, 5", 6)).toEqual([1, 2, 3, 5]);
   });
 
-  it("deduplicates and sorts pages", () => {
-    expect(parsePageRanges("4, 2-3, 1, 2", 5)).toEqual([1, 2, 3, 4]);
+  it("preserves typed order and duplicates", () => {
+    expect(parsePageRanges("4, 2-3, 1, 2", 5)).toEqual([4, 2, 3, 1, 2]);
+    expect(parsePageRanges("5, 2", 5)).toEqual([5, 2]);
+    expect(parsePageRanges("5, 2-3, 5", 5)).toEqual([5, 2, 3, 5]);
+    expect(parsePageRanges("3, 3", 5)).toEqual([3, 3]);
   });
 
   it("clamps to total pages", () => {

@@ -16,7 +16,10 @@ export interface ConvertedImageResult {
 }
 
 /**
- * Parse page range string (e.g. "1-3, 5, 8-10") into 1-based unique sorted page numbers.
+ * Parse page range string (e.g. "1-3, 5, 8-10") into 1-based page numbers,
+ * preserving typed order and duplicates: "5, 2-3, 5" -> [5, 2, 3, 5].
+ * Empty input = all pages in document order. Out-of-range pages are
+ * ignored and ranges are clamped to the document.
  */
 export function parsePageRanges(rangeStr: string, totalPages: number): number[] {
   if (!rangeStr.trim()) {
@@ -24,7 +27,7 @@ export function parsePageRanges(rangeStr: string, totalPages: number): number[] 
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
-  const pages = new Set<number>();
+  const pages: number[] = [];
   const parts = rangeStr.split(",").map((p) => p.trim()).filter(Boolean);
 
   for (const part of parts) {
@@ -34,18 +37,18 @@ export function parsePageRanges(rangeStr: string, totalPages: number): number[] 
       const end = parseInt(endStr, 10);
       if (!isNaN(start) && !isNaN(end) && start <= end) {
         for (let i = Math.max(1, start); i <= Math.min(totalPages, end); i++) {
-          pages.add(i);
+          pages.push(i);
         }
       }
     } else {
       const p = parseInt(part, 10);
       if (!isNaN(p) && p >= 1 && p <= totalPages) {
-        pages.add(p);
+        pages.push(p);
       }
     }
   }
 
-  return Array.from(pages).sort((a, b) => a - b);
+  return pages;
 }
 
 /**

@@ -1,7 +1,7 @@
 /**
- * Income Tax calculation logic for India (FY 2025-26 / AY 2026-27).
+ * Income Tax calculation logic for India (Tax Year 2026-27 / FY 2026-27, Income-tax Act 2025; slabs unchanged from FY 2025-26).
  * Implements Union Budget 2025 revised New Tax Regime slabs and
- * Old Tax Regime slabs with standard deduction and 87A rebate.
+ * Old Tax Regime slabs with standard deduction and rebate (Section 156, formerly 87A).
  *
  * ponytail: individual resident taxpayers only.
  * Upgrade path: add surcharge and marginal relief for >₹50L income.
@@ -56,13 +56,16 @@ export function calculateNewRegimeTax(grossIncome: number): TaxBreakdown {
     prev = s.upto;
   }
 
-  const cess = tax * 0.04;
+  // Marginal relief: just above ₹12L, tax is capped at the excess over
+  // ₹12,00,000 (relief phases out near ₹12,70,588 taxable income).
+  const cappedTax = Math.min(tax, taxableIncome - 1200000);
+  const cess = cappedTax * 0.04;
   return {
     grossIncome,
     taxableIncome,
-    baseTax: tax,
+    baseTax: cappedTax,
     cess,
-    totalTax: tax + cess,
+    totalTax: cappedTax + cess,
   };
 }
 
@@ -119,7 +122,7 @@ export function calculateOldRegimeTax(
     prev = s.upto;
   }
 
-  // 87A rebate for old regime (taxable income <= ₹5L)
+  // rebate (Section 156, formerly 87A) for old regime (taxable income <= ₹5L)
   if (ageGroup !== "above80" && taxableIncome <= 500000) {
     tax = 0;
   }

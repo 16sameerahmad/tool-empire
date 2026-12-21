@@ -10,6 +10,7 @@ import { Parallax, Reveal } from "@/components/motion";
 import { GlassCategoryRow } from "@/components/GlassToolCard";
 import { FeaturedToolsGrid } from "@/components/FeaturedToolsGrid";
 import { getTool, tools } from "@/lib/tools";
+import { guides } from "@/lib/guides";
 import { createPageMetadata, createWebSiteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata(
@@ -338,6 +339,19 @@ export default function HomePage() {
               <span className="rounded bg-white/10 px-2 py-1 font-code-data text-xs text-primary-fixed">Client-Side Only</span>
               <span className="rounded bg-white/10 px-2 py-1 font-code-data text-xs text-secondary-fixed">Computed Locally</span>
             </div>
+          </div>
+        </section>
+        <section className="w-full bg-surface px-6 py-10" aria-labelledby="featured-guides-heading">
+          <div className="mx-auto max-w-shell">
+            <h2 id="featured-guides-heading" className="font-display font-headline-md text-headline-md text-on-surface">Featured guides</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {["how-to-calculate-emi", "photo-and-signature-size-guide-for-govt-exams", "jpg-vs-png-vs-webp-which-image-format-to-use", "how-ppf-interest-works-and-ppf-vs-sip"]
+                .map((slug) => guides.find((g) => g.slug === slug))
+                .filter((g) => g !== undefined)
+                .map((g) => (
+                  <li key={g.slug}><Link href={g.href} className="block h-full rounded-xl border border-surface-container bg-surface-container-low p-4 font-label-md text-label-md text-primary hover:underline">{g.title}</Link></li>
+                ))}
+            </ul>
           </div>
         </section>
       </main>

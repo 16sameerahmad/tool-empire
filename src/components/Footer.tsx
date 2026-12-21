@@ -10,7 +10,7 @@ const DIRECTORY: { heading: string; links: { label: string; href: string }[] }[]
     heading: "Finance & Business Tools",
     links: [
       { label: "Loan EMI Calculator (₹)", href: "/calculators/emi-calculator/" },
-      { label: "Income Tax Calculator (FY 2025-26)", href: "/calculators/income-tax-calculator/" },
+      { label: "Income Tax Calculator (Tax Year 2026-27)", href: "/calculators/income-tax-calculator/" },
       { label: "SIP Calculator", href: "/calculators/sip-calculator/" },
       { label: "Free Invoice Generator", href: "/tools/invoice-generator/" },
     ],

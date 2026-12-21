@@ -21,6 +21,13 @@ describe("income-tax-calculator logic", () => {
     expect(res.totalTax).toBe(97500);
   });
 
+  it("caps tax with marginal relief just above 12L taxable", () => {
+    // 12.85L gross - 75k = 12.10L taxable: slab tax 61,500 capped to 10,000 + cess
+    const res = calculateNewRegimeTax(1285000);
+    expect(res.baseTax).toBe(10000);
+    expect(res.totalTax).toBe(10400);
+  });
+
   it("applies 87A rebate under old regime for taxable income <= 5L", () => {
     // 5.5L gross - 50k std deduction = 5L taxable -> 0 tax due to rebate
     const res = calculateOldRegimeTax(550000);

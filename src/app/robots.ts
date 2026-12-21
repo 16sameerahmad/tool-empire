@@ -7,6 +7,12 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        // AI search / answer-engine crawlers: explicitly welcome (indexing + citations).
+        userAgent: ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-Web", "Bingbot", "GPTBot", "ClaudeBot", "Google-Extended"],
+        allow: "/",
+        disallow: ["/api/"],
+      },
+      {
         userAgent: "*",
         allow: "/",
         // Only /api/ is blocked: /_next/ holds the CSS/JS render resources

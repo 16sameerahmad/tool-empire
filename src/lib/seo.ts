@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ToolDefinition } from "./tools";
 import { tools } from "./tools";
+import { pageLastModified } from "./lastmod";
 
 export const siteUrl = "https://tulyro.online";
 
@@ -10,7 +11,7 @@ export const siteUrl = "https://tulyro.online";
  * Never auto-generate per build — a dateModified that moves on every
  * deploy without a content change is dishonest.
  */
-export const contentUpdated = "2026-12-21";
+export const contentUpdated = "2026-12-22";
 
 const ogImage = {
   url: `${siteUrl}/og-image.png`,
@@ -130,7 +131,7 @@ export function createWebApplicationJsonLd(tool: ToolDefinition) {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     url,
     description: tool.seoDescription ?? tool.description,
-    dateModified: contentUpdated,
+    dateModified: pageLastModified[tool.href] ?? contentUpdated,
     author: { "@id": `${siteUrl}/#sameer-ahmad` },
     publisher: { "@id": `${siteUrl}/#organization` },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -148,7 +149,7 @@ export function createArticleJsonLd(article: { headline: string; description: st
     description: article.description,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    dateModified: contentUpdated,
+    dateModified: pageLastModified[article.path] ?? contentUpdated,
     author: {
       "@type": "Person",
       "@id": `${siteUrl}/#sameer-ahmad`,

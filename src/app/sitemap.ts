@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { contentUpdated, siteUrl } from "@/lib/seo";
 import { tools } from "@/lib/tools";
 import { guides } from "@/lib/guides";
+import { pageLastModified } from "@/lib/lastmod";
 
 export const dynamic = "force-static";
 
@@ -25,5 +26,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact/",
     ...tools.filter((tool) => tool.live).map((tool) => tool.href),
   ];
-  return pages.map((path) => ({ url: `${siteUrl}${path}`, lastModified: new Date(contentUpdated) }));
+  return pages.map((path) => ({ url: `${siteUrl}${path}`, lastModified: new Date(pageLastModified[path] ?? contentUpdated) }));
 }

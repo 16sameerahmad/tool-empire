@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { ToolCard } from "@/components/ToolCard";
 import { getTool } from "@/lib/tools";
 import { contentUpdated, createArticleJsonLd, createFaqJsonLd, createSimpleBreadcrumbJsonLd } from "@/lib/seo";
-import type { Guide } from "@/lib/guides";
+import { guides, type Guide } from "@/lib/guides";
 
 /** Shared layout for /guides/* pages. Mirrors ToolLayout styling; content comes from guides.tsx. */
 export function GuideLayout({ guide }: { guide: Guide }) {
@@ -28,6 +28,19 @@ export function GuideLayout({ guide }: { guide: Guide }) {
     timeZone: "UTC",
   });
   const relatedTools = guide.related.map((id) => getTool(id)).filter((tool) => tool.live);
+  // Sibling guides: same pillar first, then shared related tools — contextual
+  // cross-links so no guide sits on only hub + footer inbound links.
+  const siblingGuides = guides
+    .filter((g) => g.slug !== guide.slug)
+    .map((g) => ({
+      g,
+      score:
+        (g.pillar.href === guide.pillar.href ? 2 : 0) +
+        g.related.filter((id) => guide.related.includes(id)).length,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map(({ g }) => g);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
@@ -164,6 +177,21 @@ export function GuideLayout({ guide }: { guide: Guide }) {
                 <ToolCard key={related.id} tool={related} />
               ))}
             </div>
+          </section>
+
+          <section className="mt-12" aria-labelledby="sibling-guides-heading">
+            <h2 id="sibling-guides-heading" className="font-display font-headline-md text-headline-md text-on-surface">
+              Keep reading
+            </h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {siblingGuides.map((g) => (
+                <li key={g.slug}>
+                  <Link href={g.href} className="block rounded-xl border border-surface-container bg-surface-container-low p-4 font-label-md text-label-md text-primary hover:underline">
+                    {g.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </main>

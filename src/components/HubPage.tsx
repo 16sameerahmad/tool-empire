@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Icon } from "@/components/icons";
 import { ToolCard } from "@/components/ToolCard";
 import { getToolsByCluster, tools, type Cluster } from "@/lib/tools";
+import { guides } from "@/lib/guides";
 import { createCollectionPageJsonLd, createSimpleBreadcrumbJsonLd, siteUrl } from "@/lib/seo";
 
 const HUB_COPY: Record<string, { pill: string; blurb: string }> = {
@@ -29,6 +30,9 @@ const HUB_INTRO: Partial<Record<string, string>> = {
 
 export function HubPage({ cluster }: { cluster: Cluster }) {
   const entries = getToolsByCluster(cluster);
+  const hubGuides = guides
+    .filter((g) => entries.some((t) => g.cta.href === t.href || g.related.includes(t.id)))
+    .slice(0, 8);
   const copy = HUB_COPY[cluster];
   const breadcrumbJsonLd = createSimpleBreadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -73,6 +77,16 @@ export function HubPage({ cluster }: { cluster: Cluster }) {
               <ToolCard key={tool.id} tool={tool} />
             ))}
           </div>
+          {hubGuides.length > 0 ? (
+            <section className="mt-12" aria-labelledby="hub-guides-heading">
+              <h2 id="hub-guides-heading" className="font-display font-headline-md text-headline-md text-on-surface">Guides for these tools</h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {hubGuides.map((g) => (
+                  <li key={g.slug}><Link href={g.href} className="block rounded-xl border border-surface-container bg-surface-container-low p-4 font-label-md text-label-md text-primary hover:underline">{g.title}</Link></li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </main>
       <Footer />

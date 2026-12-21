@@ -67,3 +67,43 @@ describe("JSON to CSV Logic", () => {
     expect(jsonToCsv('[{"a": 1}, 2]').valid).toBe(false);
   });
 });
+
+import { csvToJson } from "./logic";
+
+describe("CSV to JSON Logic", () => {
+  it("parses quoted fields with commas and doubled quotes", () => {
+    const r = csvToJson('name,note\n"Asha, Dr.","says ""hi"""');
+    expect(r.valid).toBe(true);
+    expect(JSON.parse(r.json ?? "[]")).toEqual([{ name: "Asha, Dr.", note: 'says "hi"' }]);
+    expect(r.rows).toBe(1);
+    expect(r.columns).toEqual(["name", "note"]);
+  });
+
+  it("handles CRLF rows, embedded newlines, and string values", () => {
+    const r = csvToJson('name,age,note\r\nAsha,28,"line one\nline two"\r\nRohan,31,ok\r\n');
+    expect(r.valid).toBe(true);
+    expect(JSON.parse(r.json ?? "[]")).toEqual([
+      { name: "Asha", age: "28", note: "line one\nline two" },
+      { name: "Rohan", age: "31", note: "ok" },
+    ]);
+  });
+
+  it("header-only input gives an empty array; missing cells become empty strings", () => {
+    expect(csvToJson("name,age").json).toBe("[]");
+    const r = csvToJson("a,b,c\n1,2");
+    expect(JSON.parse(r.json ?? "[]")).toEqual([{ a: "1", b: "2", c: "" }]);
+  });
+
+  it("errors on extra cells naming the row, empty input, and unterminated quotes", () => {
+    const extra = csvToJson("a,b\n1,2,3");
+    expect(extra.valid).toBe(false);
+    expect(extra.error).toMatch(/Row 2/);
+    expect(csvToJson("").valid).toBe(false);
+    expect(csvToJson('a,b\n"oops,2').valid).toBe(false);
+  });
+
+  it("supports semicolon delimiter", () => {
+    const r = csvToJson("name;city\nAsha;Delhi", { delimiter: ";" });
+    expect(JSON.parse(r.json ?? "[]")).toEqual([{ name: "Asha", city: "Delhi" }]);
+  });
+});

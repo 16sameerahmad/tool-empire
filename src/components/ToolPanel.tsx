@@ -19,6 +19,7 @@ import { styleText, type Style } from "@/tools/fancy-text/logic";
 import { decodeB64, encodeB64 } from "@/tools/base64/logic";
 import { chunkText } from "@/tools/text-to-speech/logic";
 import { wordStats } from "@/tools/word-counter/logic";
+import { countMarkdownWords } from "@/tools/markdown-editor/logic";
 import { canAddMessage, type FakeMessage, validateMessage } from "@/tools/fake-text/logic";
 import {
   decodeDownscaled,
@@ -32,6 +33,8 @@ import {
   type RemoveBackgroundAIProgress,
 } from "@/tools/remove-background/logic";
 import { calculateGst } from "@/tools/gst/logic";
+import { moveItem } from "@/tools/pdf-tools/logic";
+import { wifiPayload, vCardPayload, qrLogoBox, type WifiSecurity } from "@/tools/qr-code-generator/logic";
 import { calculateSwp } from "@/tools/swp/logic";
 import { calculateLumpsum } from "@/tools/lumpsum/logic";
 import { calculateCagr } from "@/tools/cagr/logic";
@@ -1740,11 +1743,14 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("");
   const [tenure, setTenure] = useState("");
+  const [fee, setFee] = useState("");
+  const [propertyTax, setPropertyTax] = useState("");
+  const [insurance, setInsurance] = useState("");
   const [unit, setUnit] = useState(mortgage ? "Years" : "Months");
   const [copied, setCopied] = useState(false);
   const hasValues = amount !== "" && rate !== "" && tenure !== "";
   const months = Number(tenure) * (unit === "Years" ? 12 : 1);
-  const result = hasValues ? emi(Number(amount), Number(rate), months) : null;
+  const result = hasValues ? emi(Number(amount), Number(rate), months, mortgage || fee === "" ? 0 : Number(fee), mortgage && propertyTax !== "" ? Number(propertyTax) : 0, mortgage && insurance !== "" ? Number(insurance) : 0) : null;
   const error = result && "error" in result ? result.error : null;
   const valid = result && !("error" in result) ? result : null;
   const format = numberFormat(mortgage ? "en-US" : "en-IN", mortgage ? "USD" : "INR");
@@ -1758,7 +1764,7 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const principalPct = Math.round(principalShare * 100);
   const copySummary = async () => {
     if (!valid) return;
-    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}. Estimate only; the lender's figure may differ slightly.`;
+    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}.${valid.processingFee > 0 ? ` Processing fee: ${format.format(valid.processingFee)}. Total cost including fee: ${format.format(valid.totalCost)}.` : ""}${valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 ? ` Property tax: ${format.format(valid.monthlyPropertyTax)}/month. Homeowners insurance: ${format.format(valid.monthlyInsurance)}/month. Total monthly payment: ${format.format(valid.totalMonthlyPayment)}.` : ""} Estimate only; the lender's figure may differ slightly.`;
     try {
       await navigator.clipboard.writeText(text);
       trackEvent("calculator_copy_summary", { tool_id: mortgage ? "mortgage-calculator" : "emi-calculator" });
@@ -1873,6 +1879,48 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
               <span>{unit === "Years" ? "30 Years" : "360 Months"}</span>
             </div>
           </div>
+          {!mortgage && (
+            <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
+              <div className="flex items-center justify-between">
+                <label htmlFor="emi-fee" className="font-display font-headline-sm text-headline-sm text-on-surface">
+                  Processing Fee (optional)
+                </label>
+                <span className="font-body-sm text-body-sm text-on-surface-variant">One-time, upfront — not financed</span>
+              </div>
+              <div className="relative flex items-center">
+                <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
+                <input id="emi-fee" type="number" min="0" value={fee} onChange={(event) => setFee(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} />
+              </div>
+            </div>
+          )}
+          {mortgage && (
+            <>
+              <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="mortgage-tax" className="font-display font-headline-sm text-headline-sm text-on-surface">
+                    Property Tax (optional)
+                  </label>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">Per year — added monthly (÷ 12)</span>
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
+                  <input id="mortgage-tax" type="number" min="0" value={propertyTax} onChange={(event) => setPropertyTax(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} />
+                </div>
+              </div>
+              <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="mortgage-insurance" className="font-display font-headline-sm text-headline-sm text-on-surface">
+                    Homeowners Insurance (optional)
+                  </label>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">Per year — added monthly (÷ 12)</span>
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
+                  <input id="mortgage-insurance" type="number" min="0" value={insurance} onChange={(event) => setInsurance(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} />
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Result (5) */}
@@ -1954,6 +2002,30 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                     <span className="mt-0.5 block font-code-data text-base font-bold text-secondary-fixed">{valid ? format.format(valid.totalPayment) : `${symbol} 0`}</span>
                   </div>
                 </div>
+                {valid && valid.processingFee > 0 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Processing Fee</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">{format.format(valid.processingFee)}</span>
+                    </div>
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Total Cost incl. Fee</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-secondary-fixed">{format.format(valid.totalCost)}</span>
+                    </div>
+                  </div>
+                )}
+                {valid && (valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0) && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Tax + Insurance / mo</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">{format.format(valid.monthlyPropertyTax + valid.monthlyInsurance)}</span>
+                    </div>
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Total Monthly Payment</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-secondary-fixed">{format.format(valid.totalMonthlyPayment)}</span>
+                    </div>
+                  </div>
+                )}
                 <button type="button" onClick={copySummary} disabled={!valid} className="btn-press btn-sheen btn-glow flex w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-3 py-2.5 font-label-md text-label-md text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-white/10">
                   <MorphIcon from="content_copy" to="check" morphed={copied} className="h-4 w-4" />
                   {copied ? "Summary copied!" : "Copy Summary"}
@@ -1968,7 +2040,7 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
             <div className="space-y-1">
               <h2 className="font-display font-headline-sm text-sm font-semibold text-on-surface">Estimate, not a quote</h2>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                A longer tenure can lower the monthly payment while increasing the total interest. A lender&apos;s figure may differ slightly — fees, taxes, and insurance are not included.
+                A longer tenure can lower the monthly payment while increasing the total interest. A lender&apos;s figure may differ slightly{mortgage ? " — optional property tax and insurance you enter are added monthly; PMI and fees are not included." : " — fees, taxes, and insurance are not included."}
               </p>
             </div>
           </div>
@@ -5423,10 +5495,11 @@ function ImageResizerPanel() {
 function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-img" | "img-to-pdf" | "merge-pdf" | "split-pdf" | "compress-pdf" }) {
   const [mode, setMode] = useState<"pdf-to-img" | "img-to-pdf" | "merge-pdf" | "split-pdf" | "compress-pdf">(initialMode);
   const [pages, setPages] = useState<{ pageNumber: number; dataUrl: string; width: number; height: number }[]>([]);
-  const [pdfImages, setPdfImages] = useState<{ dataUrl: string; width: number; height: number }[]>([]);
+  const [pdfImages, setPdfImages] = useState<{ name: string; dataUrl: string; width: number; height: number }[]>([]);
   const [pdfFiles, setPdfFiles] = useState<{ name: string; buffer: ArrayBuffer; size: number }[]>([]);
   const [splitFile, setSplitFile] = useState<{ name: string; buffer: ArrayBuffer; size: number; totalPages: number } | null>(null);
   const [pageRangesInput, setPageRangesInput] = useState("");
+  const [pdfPagesInput, setPdfPagesInput] = useState("");
   const [splitPdfBlob, setSplitPdfBlob] = useState<string | null>(null);
   const [compressFile, setCompressFile] = useState<{ name: string; buffer: ArrayBuffer; size: number } | null>(null);
   const [compressPreset, setCompressPreset] = useState<"strong" | "standard" | "minimal">("standard");
@@ -5445,10 +5518,12 @@ function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-i
     setProgress("Loading PDF...");
     try {
       const { pdfToImages } = await import("@/tools/pdf-tools/logic");
+      const { selectRenderPages } = await import("@/tools/image-converter/logic");
       const buf = await file.arrayBuffer();
       const result = await pdfToImages(buf, {
         format,
         scale: 2,
+        pages: (totalPages) => selectRenderPages(pdfPagesInput, totalPages),
         onProgress: (done, total) => setProgress(`Rendering page ${done}/${total}`),
       });
       setPages(result);
@@ -5466,7 +5541,7 @@ function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-i
     setBusy(true);
     setPdfBlob(null);
     setProgress("Reading images...");
-    const imgs: { dataUrl: string; width: number; height: number }[] = [];
+    const imgs: { name: string; dataUrl: string; width: number; height: number }[] = [];
     for (const f of Array.from(files)) {
       const url = await new Promise<string>((res) => {
         const r = new FileReader();
@@ -5475,7 +5550,7 @@ function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-i
       });
       const img = new Image();
       await new Promise<void>((res) => { img.onload = () => res(); img.src = url; });
-      imgs.push({ dataUrl: url, width: img.naturalWidth, height: img.naturalHeight });
+      imgs.push({ name: f.name, dataUrl: url, width: img.naturalWidth, height: img.naturalHeight });
     }
     setPdfImages(imgs);
     setProgress(`${imgs.length} image(s) ready — click Convert`);
@@ -5892,6 +5967,10 @@ function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-i
               <option value="png">PNG (High quality lossless)</option>
             </select>
           </div>
+          <div>
+            <label htmlFor="pdf-pages" className={labelClass}>Pages (optional — blank = all pages, type before uploading):</label>
+            <input id="pdf-pages" type="text" value={pdfPagesInput} onChange={(e) => setPdfPagesInput(e.target.value)} disabled={busy} placeholder="e.g. 1, 3-5" className={inputClass} />
+          </div>
           <input type="file" accept=".pdf,application/pdf" onChange={handlePdfUpload} disabled={busy} aria-label="Upload a PDF to convert to images" className={inputClass} />
           {progress && <p className="text-sm text-muted-foreground">{progress}</p>}
           {pages.length > 0 && (
@@ -5930,6 +6009,28 @@ function PdfToolsPanel({ initialMode = "pdf-to-img" }: { initialMode?: "pdf-to-i
             className={inputClass}
           />
           {progress && <p className="text-sm text-muted-foreground">{progress}</p>}
+          {pdfImages.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+              <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+                Images in PDF order ({pdfImages.length}):
+              </span>
+              <ul className="divide-y divide-outline-variant text-sm">
+                {pdfImages.map((img, idx) => (
+                  <li key={`${img.name}-${idx}`} className="py-1.5 flex justify-between items-center gap-2 text-on-surface">
+                    <span className="truncate max-w-xs">{idx + 1}. {img.name}</span>
+                    <span className="flex gap-2 shrink-0">
+                      <button type="button" disabled={busy || idx === 0} aria-label={`Move ${img.name} up`}
+                        onClick={() => { setPdfImages(moveItem(pdfImages, idx, -1)); setPdfBlob(null); }}
+                        className={secondaryButtonClass}>Move up</button>
+                      <button type="button" disabled={busy || idx === pdfImages.length - 1} aria-label={`Move ${img.name} down`}
+                        onClick={() => { setPdfImages(moveItem(pdfImages, idx, 1)); setPdfBlob(null); }}
+                        className={secondaryButtonClass}>Move down</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {pdfImages.length > 0 && !pdfBlob && (
             <button onClick={convertImagesToPdf} disabled={busy} className={buttonClass}>
               Convert {pdfImages.length} Image(s) to PDF
@@ -5953,6 +6054,7 @@ function RotatePdfPanel() {
   const [progress, setProgress] = useState("");
   const [rotatedBlobUrl, setRotatedBlobUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [pagesInput, setPagesInput] = useState("");
 
   async function handleRotate() {
     if (!file) return;
@@ -5962,12 +6064,28 @@ function RotatePdfPanel() {
     setProgress("Rotating PDF document...");
 
     try {
-      const { rotatePdf } = await import("@/tools/pdf-tools/logic");
+      const { rotatePdf, loadScript } = await import("@/tools/pdf-tools/logic");
       const buffer = await file.arrayBuffer();
-      const rotatedBlob = await rotatePdf(buffer, rotation);
+      let pageNumbers: number[] | undefined;
+      if (pagesInput.trim()) {
+        const { selectRotatePages } = await import("@/tools/image-converter/logic");
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js");
+        // @ts-expect-error PDFLib global
+        const { PDFDocument } = window.PDFLib;
+        const totalPages = (await PDFDocument.load(buffer)).getPageCount();
+        pageNumbers = selectRotatePages(pagesInput, totalPages);
+        if (!pageNumbers || pageNumbers.length === 0) {
+          throw new Error("Please specify valid page numbers within the PDF's range");
+        }
+      }
+      const rotatedBlob = await rotatePdf(buffer, rotation, pageNumbers);
       const url = URL.createObjectURL(rotatedBlob);
       setRotatedBlobUrl(url);
-      setProgress(`Done! Document rotated by ${rotation}°.`);
+      setProgress(
+        pageNumbers
+          ? `Done! Rotated ${pageNumbers.length} page(s) by ${rotation}°.`
+          : `Done! Document rotated by ${rotation}°.`
+      );
     } catch (err) {
       setErrorMsg(`Rotation failed: ${(err as Error).message}`);
       setProgress("");
@@ -6035,6 +6153,21 @@ function RotatePdfPanel() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <label htmlFor="pdf-rotate-pages" className="text-xs font-semibold text-muted-foreground block">
+          Pages to Rotate (optional — blank = all pages)
+        </label>
+        <input
+          id="pdf-rotate-pages"
+          type="text"
+          value={pagesInput}
+          onChange={(e) => setPagesInput(e.target.value)}
+          placeholder="e.g. 1, 3-5"
+          className={inputClass}
+          disabled={busy}
+        />
       </div>
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground bg-card/50 p-3 rounded-lg border border-border">
@@ -6204,6 +6337,7 @@ function PdfToWordPanel() {
 function Mp4ToMp3Panel() {
   const [file, setFile] = useState<File | null>(null);
   const [bitrate, setBitrate] = useState<"128k" | "192k" | "320k">("192k");
+  const [format, setFormat] = useState<"mp3" | "wav">("mp3");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [mp3BlobUrl, setMp3BlobUrl] = useState<string | null>(null);
@@ -6223,6 +6357,7 @@ function Mp4ToMp3Panel() {
 
       const mp3Blob = await videoToMp3(file, {
         bitrate,
+        format,
         onProgress: (p) => {
           const pct = Math.round(p.ratio * 100);
           setProgressPct(pct);
@@ -6245,8 +6380,8 @@ function Mp4ToMp3Panel() {
   }
 
   const outputFilename = file
-    ? file.name.replace(/\.[^/.]+$/, "") + ".mp3"
-    : "audio.mp3";
+    ? file.name.replace(/\.[^/.]+$/, "") + "." + format
+    : "audio." + format;
 
   return (
     <div className="space-y-6">
@@ -6281,6 +6416,41 @@ function Mp4ToMp3Panel() {
 
       <div className="space-y-2">
         <p className="text-xs font-semibold text-muted-foreground block">
+          Output Format
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              { id: "mp3", label: "MP3", desc: "Compressed, small file" },
+              { id: "wav", label: "WAV", desc: "Uncompressed, much larger" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={format === item.id}
+              onClick={() => { setFormat(item.id); setMp3BlobUrl(null); }}
+              className={`p-2.5 rounded-lg border text-left transition text-xs ${
+                format === item.id
+                  ? "border-primary bg-primary/10 text-primary font-medium"
+                  : "border-border hover:bg-card/50"
+              }`}
+            >
+              <div className="font-bold">{item.label}</div>
+              <div className="text-muted-foreground">{item.desc}</div>
+            </button>
+          ))}
+        </div>
+        {format === "wav" && (
+          <p className="text-xs text-muted-foreground">
+            WAV is uncompressed, so bitrate does not apply — expect a much larger file than MP3.
+          </p>
+        )}
+      </div>
+
+      {format === "mp3" && (
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-muted-foreground block">
           Audio Bitrate (Quality)
         </p>
         <div className="grid grid-cols-3 gap-2">
@@ -6307,6 +6477,7 @@ function Mp4ToMp3Panel() {
           ))}
         </div>
       </div>
+      )}
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground bg-card/50 p-3 rounded-lg border border-border">
         <span>⚡</span>
@@ -6347,7 +6518,7 @@ function Mp4ToMp3Panel() {
           disabled={!file || busy}
           className="flex-1 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 disabled:opacity-50 transition"
         >
-          {busy ? "Extracting..." : "Extract MP3 Audio"}
+          {busy ? "Extracting..." : `Extract ${format.toUpperCase()} Audio`}
         </button>
 
         {mp3BlobUrl && (
@@ -6564,7 +6735,22 @@ function BarcodePanel() {
 }
 
 function QrCodePanel() {
+  const [mode, setMode] = useState<"text" | "wifi" | "contact">("text");
   const [text, setText] = useState("https://tulyro.online");
+  const [ssid, setSsid] = useState("");
+  const [wifiPassword, setWifiPassword] = useState("");
+  const [security, setSecurity] = useState<WifiSecurity>("WPA");
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactOrg, setContactOrg] = useState("");
+  const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [logoName, setLogoName] = useState("");
+  const payload = mode === "wifi"
+    ? (ssid.trim() ? wifiPayload({ ssid: ssid.trim(), password: wifiPassword, security }) : "")
+    : mode === "contact"
+      ? (contactName.trim() ? vCardPayload({ name: contactName, phone: contactPhone, email: contactEmail, org: contactOrg }) : "")
+      : text;
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
   const [size, setSize] = useState(256);
@@ -6590,7 +6776,7 @@ function QrCodePanel() {
   }, []);
 
   useEffect(() => {
-    if (!ready || !text.trim()) return;
+    if (!ready || !payload.trim()) return;
     const container = document.getElementById("qr-render-target");
     if (!container) return;
     while (container.firstChild) {
@@ -6599,18 +6785,45 @@ function QrCodePanel() {
     try {
       // @ts-expect-error QRCode from CDN
       new window.QRCode(container, {
-        text: text.trim(),
+        text: payload.trim(),
         width: size,
         height: size,
         colorDark: fgColor,
         colorLight: bgColor,
-        correctLevel: 2, // H
+        correctLevel: 2, // H — highest level, required when a centre logo covers modules
       });
+      if (logoImg) {
+        const canvas = container.querySelector("canvas");
+        const ctx = canvas?.getContext("2d");
+        if (canvas && ctx) {
+          const { logo, backing } = qrLogoBox(canvas.width);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") ctx.roundRect(backing.x, backing.y, backing.size, backing.size, backing.radius);
+          else ctx.rect(backing.x, backing.y, backing.size, backing.size);
+          ctx.fill();
+          const scale = Math.min(logo.size / logoImg.naturalWidth, logo.size / logoImg.naturalHeight);
+          const w = logoImg.naturalWidth * scale;
+          const h = logoImg.naturalHeight * scale;
+          ctx.drawImage(logoImg, logo.x + (logo.size - w) / 2, logo.y + (logo.size - h) / 2, w, h);
+          const preview = container.querySelector("img");
+          if (preview) preview.src = canvas.toDataURL("image/png");
+        }
+      }
       setErrorMsg("");
     } catch (err) {
       setErrorMsg((err as Error).message);
     }
-  }, [ready, text, fgColor, bgColor, size]);
+  }, [ready, payload, fgColor, bgColor, size, logoImg]);
+
+  function onLogoChange(file: File | undefined) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { setLogoImg(img); setLogoName(file.name); };
+    img.onerror = () => { URL.revokeObjectURL(url); setErrorMsg("Could not load that logo image."); };
+    img.src = url;
+  }
 
   function downloadQr(fmt: "png" | "svg") {
     trackEvent("tool_download_file", { tool_id: "qr-code-generator", format: fmt });
@@ -6649,11 +6862,57 @@ function QrCodePanel() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <label htmlFor="qr-content" className="text-sm font-medium">Content (URL, text, WiFi, etc.)</label>
-        <textarea id="qr-content" value={text} onChange={(e) => setText(e.target.value)}
-          rows={3} className={inputClass} placeholder="https://example.com" />
+      <div className="flex gap-2">
+        <button type="button" aria-pressed={mode === "text"} onClick={() => setMode("text")} className={mode === "text" ? buttonClass : secondaryButtonClass}>Text / URL</button>
+        <button type="button" aria-pressed={mode === "wifi"} onClick={() => setMode("wifi")} className={mode === "wifi" ? buttonClass : secondaryButtonClass}>WiFi</button>
+        <button type="button" aria-pressed={mode === "contact"} onClick={() => setMode("contact")} className={mode === "contact" ? buttonClass : secondaryButtonClass}>Contact</button>
       </div>
+
+      {mode === "text" ? (
+        <div className="space-y-3">
+          <label htmlFor="qr-content" className="text-sm font-medium">Content (URL, text, etc.)</label>
+          <textarea id="qr-content" value={text} onChange={(e) => setText(e.target.value)}
+            rows={3} className={inputClass} placeholder="https://example.com" />
+        </div>
+      ) : mode === "wifi" ? (
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="qr-ssid" className="text-sm font-medium">Network name (SSID)</label>
+            <input id="qr-ssid" value={ssid} onChange={(e) => setSsid(e.target.value)} className={inputClass} placeholder="HomeNet" />
+          </div>
+          <div>
+            <label htmlFor="qr-wifi-password" className="text-sm font-medium">Password</label>
+            <input id="qr-wifi-password" value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} disabled={security === "nopass"} className={inputClass} placeholder="WiFi password" />
+          </div>
+          <div>
+            <label htmlFor="qr-wifi-security" className="text-sm font-medium">Security</label>
+            <select id="qr-wifi-security" value={security} onChange={(e) => setSecurity(e.target.value as WifiSecurity)} className={inputClass}>
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None (open network)</option>
+            </select>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="qr-contact-name" className="text-sm font-medium">Name</label>
+            <input id="qr-contact-name" value={contactName} onChange={(e) => setContactName(e.target.value)} className={inputClass} placeholder="Full name" />
+          </div>
+          <div>
+            <label htmlFor="qr-contact-phone" className="text-sm font-medium">Phone (optional)</label>
+            <input id="qr-contact-phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={inputClass} placeholder="+91 99999 99999" />
+          </div>
+          <div>
+            <label htmlFor="qr-contact-email" className="text-sm font-medium">Email (optional)</label>
+            <input id="qr-contact-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className={inputClass} placeholder="name@example.com" />
+          </div>
+          <div>
+            <label htmlFor="qr-contact-org" className="text-sm font-medium">Organisation (optional)</label>
+            <input id="qr-contact-org" value={contactOrg} onChange={(e) => setContactOrg(e.target.value)} className={inputClass} placeholder="Company" />
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
@@ -6673,14 +6932,28 @@ function QrCodePanel() {
         </div>
       </div>
 
+      <div className="space-y-2">
+        <label htmlFor="qr-logo" className="text-sm font-medium">Centre logo (optional)</label>
+        <input key={logoImg ? "logo-set" : "logo-empty"} id="qr-logo" type="file" accept="image/*" className={inputClass}
+          onChange={(e) => onLogoChange(e.target.files?.[0])} />
+        {logoImg ? (
+          <div className="flex items-center gap-2">
+            <p className="text-sm text-muted-foreground">{logoName} — centred at 20% of the code width, error correction Level H. Logo applies to the PNG download; test-scan before printing.</p>
+            <button type="button" onClick={() => { setLogoImg(null); setLogoName(""); }} className={secondaryButtonClass}>Remove logo</button>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Upload a logo to place it in the centre of the QR code (PNG download).</p>
+        )}
+      </div>
+
       {errorMsg && <p className="text-sm text-red-500">{errorMsg}</p>}
 
       <div className="flex flex-col items-center gap-4">
-        <div id="qr-render-target" role="img" aria-label={`QR code for ${text}`} className="border rounded p-4 bg-white" />
+        <div id="qr-render-target" role="img" aria-label={`QR code for ${payload}`} className="border rounded p-4 bg-white" />
         <canvas ref={canvasRef} className="hidden" />
         <div className="flex gap-2">
           <button onClick={() => downloadQr("png")} className={buttonClass}>Download PNG</button>
-          <button onClick={() => downloadQr("svg")} className={secondaryButtonClass}>Download SVG</button>
+          <button onClick={() => downloadQr("svg")} disabled={!!logoImg} className={secondaryButtonClass}>Download SVG</button>
         </div>
       </div>
     </div>
@@ -7182,11 +7455,25 @@ function JsonToCsvPanel() {
   const [error, setError] = useState<string | null>(null);
   const [delimiter, setDelimiter] = useState<"," | ";" | "\t">(",");
   const [includeHeader, setIncludeHeader] = useState(true);
+  const [direction, setDirection] = useState<"json-to-csv" | "csv-to-json">("json-to-csv");
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ rows?: number; columns?: string[] } | null>(null);
 
   const convert = useCallback(async () => {
-    const { jsonToCsv } = await import("@/tools/json-to-csv-converter/logic");
+    const { jsonToCsv, csvToJson } = await import("@/tools/json-to-csv-converter/logic");
+    if (direction === "csv-to-json") {
+      const r = csvToJson(input, { delimiter });
+      if (r.valid) {
+        setOutput(r.json ?? "");
+        setError(null);
+        setStats({ rows: r.rows, columns: r.columns });
+      } else {
+        setError(r.error ?? "Invalid CSV");
+        setOutput("");
+        setStats(null);
+      }
+      return;
+    }
     const r = jsonToCsv(input, { delimiter, includeHeader });
     if (r.valid) {
       setOutput(r.csv ?? "");
@@ -7197,7 +7484,13 @@ function JsonToCsvPanel() {
       setOutput("");
       setStats(null);
     }
-  }, [input, delimiter, includeHeader]);
+  }, [input, delimiter, includeHeader, direction]);
+
+  const switchDirection = (next: "json-to-csv" | "csv-to-json") => {
+    if (next === direction) return;
+    setDirection(next);
+    if (output) setInput(output);
+  };
 
   useEffect(() => {
     void convert();
@@ -7213,10 +7506,11 @@ function JsonToCsvPanel() {
 
   const download = () => {
     if (!output) return;
-    trackEvent("tool_download_file", { tool_id: "json-to-csv-converter", format: "csv" });
-    const blob = new Blob([output], { type: "text/csv;charset=utf-8" });
+    const isJson = direction === "csv-to-json";
+    trackEvent("tool_download_file", { tool_id: "json-to-csv-converter", format: isJson ? "json" : "csv" });
+    const blob = new Blob([output], { type: isJson ? "application/json;charset=utf-8" : "text/csv;charset=utf-8" });
     const a = document.createElement("a");
-    a.download = "data.csv";
+    a.download = isJson ? "data.json" : "data.csv";
     a.href = URL.createObjectURL(blob);
     a.click();
     URL.revokeObjectURL(a.href);
@@ -7226,6 +7520,22 @@ function JsonToCsvPanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={direction === "json-to-csv"}
+            className={direction === "json-to-csv" ? buttonClass : secondaryButtonClass}
+            onClick={() => switchDirection("json-to-csv")}
+          >
+            JSON → CSV
+          </button>
+          <button
+            type="button"
+            aria-pressed={direction === "csv-to-json"}
+            className={direction === "csv-to-json" ? buttonClass : secondaryButtonClass}
+            onClick={() => switchDirection("csv-to-json")}
+          >
+            CSV → JSON
+          </button>
           <select
             value={delimiter}
             onChange={(e) => setDelimiter(e.target.value as "," | ";" | "\t")}
@@ -7236,14 +7546,16 @@ function JsonToCsvPanel() {
             <option value=";">Semicolon (;)</option>
             <option value={"\t"}>Tab</option>
           </select>
-          <label className="flex items-center gap-1.5 text-xs font-medium">
-            <input
-              type="checkbox"
-              checked={includeHeader}
-              onChange={(e) => setIncludeHeader(e.target.checked)}
-            />
-            Header row
-          </label>
+          {direction === "json-to-csv" && (
+            <label className="flex items-center gap-1.5 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={includeHeader}
+                onChange={(e) => setIncludeHeader(e.target.checked)}
+              />
+              Header row
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -7265,7 +7577,7 @@ function JsonToCsvPanel() {
             onClick={copy}
             disabled={!output}
           >
-            {copied ? "Copied!" : "Copy CSV"}
+            {copied ? "Copied!" : direction === "csv-to-json" ? "Copy JSON" : "Copy CSV"}
           </button>
           <button
             type="button"
@@ -7273,25 +7585,25 @@ function JsonToCsvPanel() {
             onClick={download}
             disabled={!output}
           >
-            Download .csv
+            {direction === "csv-to-json" ? "Download .json" : "Download .csv"}
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="json-csv-input" className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Input JSON</label>
+          <label htmlFor="json-csv-input" className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">{direction === "csv-to-json" ? "Input CSV" : "Input JSON"}</label>
           <textarea
             id="json-csv-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             rows={14}
             className="w-full p-3 font-mono text-xs rounded border bg-card focus:outline-none focus:ring-1 focus:ring-primary"
-            placeholder="Paste a JSON array of objects here..."
+            placeholder={direction === "csv-to-json" ? "Paste CSV with a header row here..." : "Paste a JSON array of objects here..."}
           />
         </div>
         <div>
-          <label htmlFor="json-csv-output" className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">Output CSV</label>
+          <label htmlFor="json-csv-output" className="text-xs font-semibold uppercase text-muted-foreground mb-1 block">{direction === "csv-to-json" ? "Output JSON" : "Output CSV"}</label>
           {error ? (
             <div className="p-4 rounded border border-red-300 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 font-mono text-xs h-[230px] overflow-auto">
               <strong>Conversion Error:</strong>
@@ -7304,7 +7616,7 @@ function JsonToCsvPanel() {
               value={output}
               rows={14}
               className="w-full p-3 font-mono text-xs rounded border bg-muted/40 focus:outline-none"
-              placeholder="CSV output will appear here..."
+              placeholder={direction === "csv-to-json" ? "JSON output will appear here..." : "CSV output will appear here..."}
             />
           )}
         </div>
@@ -7727,6 +8039,7 @@ function MarkdownEditorPanel() {
   };
 
   const html = compile(markdown);
+  const stats = countMarkdownWords(markdown);
 
   const handleCopyHtml = () => {
     navigator.clipboard.writeText(html);
@@ -7813,6 +8126,9 @@ function MarkdownEditorPanel() {
             onChange={(e) => setMarkdown(e.target.value)}
             className="w-full h-96 p-3 font-mono text-xs rounded-lg border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
           />
+          <p className="mt-1 text-xs text-muted-foreground">
+            {stats.words} {stats.words === 1 ? "word" : "words"} · {stats.characters} characters · {stats.readingMinutes} min read
+          </p>
         </div>
         <div>
           <p className="block text-xs font-medium text-muted-foreground mb-1">Live Preview:</p>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { parsePageRanges } from "./logic";
+import { parsePageRanges, selectRenderPages, selectRotatePages } from "./logic";
 import type { HeicToFn } from "./logic";
 
 afterEach(() => {
@@ -53,6 +53,40 @@ describe("convertHeic timeout guard", () => {
     await expect(convertHeic(new Blob(["fake-heic"]), {}, failingLoader)).rejects.toThrow(
       /Failed to load HEIC converter engine/
     );
+  });
+});
+
+describe("selectRotatePages", () => {
+  it("blank means all pages (undefined)", () => {
+    expect(selectRotatePages("", 5)).toBeUndefined();
+    expect(selectRotatePages("   ", 5)).toBeUndefined();
+  });
+
+  it("dedupes typed pages and ranges", () => {
+    expect(selectRotatePages("3, 1-2, 3", 5)).toEqual([3, 1, 2]);
+    expect(selectRotatePages("2, 2", 5)).toEqual([2]);
+  });
+
+  it("returns [] when nothing typed is a valid page", () => {
+    expect(selectRotatePages("99", 5)).toEqual([]);
+    expect(selectRotatePages("abc", 5)).toEqual([]);
+  });
+});
+
+describe("selectRenderPages", () => {
+  it("blank means all pages (undefined)", () => {
+    expect(selectRenderPages("", 5)).toBeUndefined();
+    expect(selectRenderPages("   ", 5)).toBeUndefined();
+  });
+
+  it("dedupes typed pages, keeps typed order, clamps ranges", () => {
+    expect(selectRenderPages("3, 1-2, 3", 5)).toEqual([3, 1, 2]);
+    expect(selectRenderPages("1, 3-9", 5)).toEqual([1, 3, 4, 5]);
+  });
+
+  it("returns [] when nothing typed is a valid page", () => {
+    expect(selectRenderPages("99", 5)).toEqual([]);
+    expect(selectRenderPages("abc", 5)).toEqual([]);
   });
 });
 

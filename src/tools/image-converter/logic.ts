@@ -52,6 +52,30 @@ export function parsePageRanges(rangeStr: string, totalPages: number): number[] 
 }
 
 /**
+ * Pages to rotate for the rotate-pdf panel: blank input = all pages
+ * (undefined, rotatePdf's rotate-everything default); otherwise the typed
+ * pages/ranges deduped (a page listed twice rotates once, not twice).
+ * Returns [] when nothing typed is a valid page in the document.
+ */
+function selectPages(rangeStr: string, totalPages: number): number[] | undefined {
+  if (!rangeStr.trim()) return undefined;
+  return Array.from(new Set(parsePageRanges(rangeStr, totalPages)));
+}
+
+export function selectRotatePages(rangeStr: string, totalPages: number): number[] | undefined {
+  return selectPages(rangeStr, totalPages);
+}
+
+/**
+ * Pages to render for the pdf-to-image panel: blank = all pages
+ * (undefined); otherwise typed pages/ranges deduped in typed order,
+ * clamped to the document. [] when nothing typed is valid.
+ */
+export function selectRenderPages(rangeStr: string, totalPages: number): number[] | undefined {
+  return selectPages(rangeStr, totalPages);
+}
+
+/**
  * Convert an image file or DataURL to another format (PNG, JPEG, WebP) using Canvas.
  */
 export async function convertImage(

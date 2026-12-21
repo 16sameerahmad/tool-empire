@@ -14,6 +14,16 @@ export type PdfPageImage = {
   height: number;
 };
 
+/** Move one item by delta positions; out-of-range moves return an unchanged copy. Never mutates. */
+export function moveItem<T>(list: readonly T[], index: number, delta: number): T[] {
+  const next = [...list];
+  const target = index + delta;
+  if (index < 0 || index >= next.length || target < 0 || target >= next.length) return next;
+  const [item] = next.splice(index, 1);
+  next.splice(target, 0, item);
+  return next;
+}
+
 export function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) {
@@ -37,10 +47,12 @@ export async function pdfToImages(
   opts: {
     format?: "jpeg" | "png";
     scale?: number;
+    /** Pages to render (1-based, typed order), or a selector given the page count. Blank/undefined = all pages. */
+    pages?: number[] | ((totalPages: number) => number[] | undefined);
     onProgress?: (done: number, total: number) => void;
   } = {}
 ): Promise<PdfPageImage[]> {
-  const { format = "jpeg", scale = 2, onProgress } = opts;
+  const { format = "jpeg", scale = 2, pages: pagesOpt, onProgress } = opts;
 
   const pdfjsVersion = "3.11.174";
   const cdnBase = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}`;
@@ -52,9 +64,14 @@ export async function pdfToImages(
 
   const doc = await pdfjsLib.getDocument({ data: file }).promise;
   const totalPages = doc.numPages;
+  const selected = typeof pagesOpt === "function" ? pagesOpt(totalPages) : pagesOpt;
+  if (selected !== undefined && selected.length === 0) {
+    throw new Error("Please specify valid page numbers within the PDF's range");
+  }
+  const pageNumbers = selected ?? Array.from({ length: totalPages }, (_, i) => i + 1);
   const pages: PdfPageImage[] = [];
 
-  for (let i = 1; i <= totalPages; i++) {
+  for (const [index, i] of pageNumbers.entries()) {
     const page = await doc.getPage(i);
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
@@ -70,7 +87,7 @@ export async function pdfToImages(
       height: viewport.height,
     });
 
-    onProgress?.(i, totalPages);
+    onProgress?.(index + 1, pageNumbers.length);
   }
 
   return pages;

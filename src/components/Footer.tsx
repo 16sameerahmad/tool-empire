@@ -20,6 +20,11 @@ const DIRECTORY: { heading: string; links: { label: string; href: string }[] }[]
     heading: "PDF & Media Tools",
     links: [
       { label: "Merge PDF Online Free", href: "/tools/merge-pdf/" },
+      { label: "Compress PDF to 100KB", href: "/tools/compress-pdf/" },
+      { label: "JPG to PDF Converter", href: "/tools/jpg-to-pdf/" },
+      { label: "PDF to Word Converter", href: "/tools/pdf-to-word/" },
+      { label: "Split PDF Pages", href: "/tools/split-pdf/" },
+      { label: "Image to PDF Converter", href: "/tools/image-to-pdf/" },
       { label: "PDF to JPG Converter", href: "/tools/pdf-to-jpg/" },
       { label: "Image Compressor to Exact KB", href: "/tools/image-compressor/" },
       { label: "QR Code Generator", href: "/tools/qr-code-generator/" },

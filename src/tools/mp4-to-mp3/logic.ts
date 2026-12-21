@@ -13,19 +13,43 @@ export type ConversionProgress = {
   duration: number; // total duration
 };
 
+export type AudioFormat = "mp3" | "wav";
+
+/** Pure ffmpeg arg builder so both formats are unit-testable without WASM. */
+export function buildExtractArgs(
+  inputName: string,
+  format: AudioFormat = "mp3",
+  bitrate = "192k"
+): { args: string[]; outputName: string; mimeType: string } {
+  if (format === "wav") {
+    // WAV is uncompressed PCM — bitrate does not apply.
+    return {
+      args: ["-i", inputName, "-vn", "-c:a", "pcm_s16le", "output.wav"],
+      outputName: "output.wav",
+      mimeType: "audio/wav",
+    };
+  }
+  return {
+    args: ["-i", inputName, "-vn", "-c:a", "libmp3lame", "-b:a", bitrate, "output.mp3"],
+    outputName: "output.mp3",
+    mimeType: "audio/mpeg",
+  };
+}
+
 /**
- * Extract audio from a video file and return an MP3 Blob.
+ * Extract audio from a video file and return an MP3 (default) or WAV Blob.
  * FFmpeg WASM is loaded lazily from unpkg CDN (single-thread core).
  */
 export async function videoToMp3(
   file: File,
   options: {
-    bitrate?: string; // e.g. "192k", "128k", "320k"
+    bitrate?: string; // e.g. "192k", "128k", "320k" (MP3 only)
+    format?: AudioFormat; // default "mp3"
     onProgress?: (progress: ConversionProgress) => void;
     onLog?: (msg: string) => void;
   } = {}
 ): Promise<Blob> {
-  const { bitrate = "192k", onProgress, onLog } = options;
+  const { bitrate = "192k", format = "mp3", onProgress, onLog } = options;
 
   const { FFmpeg } = await import("@ffmpeg/ffmpeg");
   const { fetchFile } = await import("@ffmpeg/util");
@@ -54,16 +78,10 @@ export async function videoToMp3(
   });
 
   const inputName = "input" + getExtension(file.name);
-  const outputName = "output.mp3";
+  const { args, outputName, mimeType } = buildExtractArgs(inputName, format, bitrate);
 
   await ffmpeg.writeFile(inputName, await fetchFile(file));
-  await ffmpeg.exec([
-    "-i", inputName,
-    "-vn",           // strip video
-    "-c:a", "libmp3lame",
-    "-b:a", bitrate,
-    outputName,
-  ]);
+  await ffmpeg.exec(args);
 
   const data = await readOutput(ffmpeg, outputName);
   // Clean up
@@ -76,7 +94,7 @@ export async function videoToMp3(
   if (buffer.length === 0) {
     throw new Error("No audio track found in this file — nothing to extract.");
   }
-  return new Blob([buffer], { type: "audio/mpeg" });
+  return new Blob([buffer], { type: mimeType });
 }
 
 async function readOutput(ffmpeg: { readFile: (name: string) => Promise<unknown> }, name: string): Promise<unknown> {

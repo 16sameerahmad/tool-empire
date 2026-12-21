@@ -5665,6 +5665,326 @@ export const guides: Guide[] = [
     ],
     related: ["ppf-calculator", "sip-calculator", "lumpsum-calculator"],
     pillar: { label: "Calculators", href: "/calculators/" },
+  },
+  {
+    slug: "jpg-vs-png-vs-webp-which-image-format-to-use",
+    title: "JPG vs PNG vs WebP: Which Image Format Should You Use?",
+    seoTitle: "JPG vs PNG vs WebP — Which Image Format to Use | Tulyro",
+    seoDescription:
+      "JPG for photos, PNG for screenshots, logos and transparency, WebP for smaller web files. See measured file sizes and when converting helps or hurts.",
+    href: "/guides/jpg-vs-png-vs-webp-which-image-format-to-use/",
+    intro: [
+      <>
+        The short answer fits in one line: use JPG for photographs, PNG for screenshots, logos and
+        anything that needs a transparent background, and WebP when you want the smallest file for a
+        website and know the place showing it accepts WebP. That rule covers almost every everyday
+        case. The rest of this guide explains why it works, where it breaks, and what actually
+        happens to file size and quality when you convert between the three — including a measured
+        example where the same picture came out at 2,688 KiB as a PNG and 106 KiB as a WebP, and a
+        second example where PNG was 17 times smaller than JPG.
+      </>,
+    ],
+    cta: { label: "Try the Image Converter", href: "/tools/image-converter/" },
+    sections: [
+      {
+        heading: "The three formats at a glance",
+        body: [
+          <>
+            JPG (also written JPEG) and PNG are the two formats every device, form and printer has
+            understood for decades. WebP is Google&apos;s newer format, announced in 2010 and later
+            described in the IETF&apos;s RFC 9649. All three store the same grid of pixels; they
+            differ in how hard they squeeze it and what extra features they carry.
+          </>,
+          <div key="format-table-wrap" className="overflow-x-auto">
+            <table className="w-full border-collapse overflow-hidden rounded-xl text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="border border-outline-variant/60 p-3"></th>
+                <th className="border border-outline-variant/60 p-3">JPG</th>
+                <th className="border border-outline-variant/60 p-3">PNG</th>
+                <th className="border border-outline-variant/60 p-3">WebP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className="border border-outline-variant/60 p-3">Compression</td><td className="border border-outline-variant/60 p-3">Lossy — discards detail</td><td className="border border-outline-variant/60 p-3">Lossless — every pixel exact</td><td className="border border-outline-variant/60 p-3">Both modes available</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Transparency</td><td className="border border-outline-variant/60 p-3">No</td><td className="border border-outline-variant/60 p-3">Yes, full alpha channel</td><td className="border border-outline-variant/60 p-3">Yes, in both modes</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Animation</td><td className="border border-outline-variant/60 p-3">No</td><td className="border border-outline-variant/60 p-3">Only as animated PNG (APNG)</td><td className="border border-outline-variant/60 p-3">Yes</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Best for</td><td className="border border-outline-variant/60 p-3">Photographs</td><td className="border border-outline-variant/60 p-3">Screenshots, logos, text, line art</td><td className="border border-outline-variant/60 p-3">Websites, where support is known</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">Accepted everywhere?</td><td className="border border-outline-variant/60 p-3">Yes</td><td className="border border-outline-variant/60 p-3">Yes</td><td className="border border-outline-variant/60 p-3">All current major browsers; older software and some upload forms may refuse it</td></tr>
+            </tbody>
+            </table>
+          </div>,
+          <>
+            If you remember only one row, remember the first. Whether a format is lossy or lossless
+            decides nearly everything else: how small the file can get, whether text stays crisp, and
+            whether converting can ever give you quality back.
+          </>,
+        ],
+      },
+      {
+        heading: "Lossy vs lossless: the one idea that decides",
+        body: [
+          <>
+            Lossless compression shrinks a file without changing a single pixel. Open the file and
+            you get back exactly what went in, bit for bit. That is only possible by finding patterns
+            — long runs of the same colour, repeated shapes — and describing them compactly. Flat
+            graphics are full of such patterns, so they compress extremely well. Photographs are
+            not: neighbouring pixels in a photo are almost never identical, because of texture, grain
+            and sensor noise, so there is little pattern to exploit and the file stays large.
+          </>,
+          <>
+            Lossy compression takes the opposite deal. It permanently throws away detail your eye is
+            least likely to notice, in exchange for a much smaller file. On a photograph that trade
+            is usually invisible at sensible settings. Around sharp edges — text, a logo outline, a
+            screenshot of a spreadsheet — the discarded detail is exactly what kept the edge clean,
+            so you see smudging and faint coloured fringes instead. MDN&apos;s format guidance makes
+            the same split: lossy for photographs, lossless for screenshots, diagrams and line art.
+            You can read the definitions in MDN&apos;s glossary entries for{" "}
+            <a href="https://developer.mozilla.org/en-US/docs/Glossary/JPEG" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              JPEG
+            </a>{" "}
+            and{" "}
+            <a href="https://developer.mozilla.org/en-US/docs/Glossary/Lossless_compression" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              lossless compression
+            </a>
+            .
+          </>,
+          <>
+            One consequence matters every time you convert: lossy loss is one-way. Detail discarded
+            when a photo was saved as JPG does not come back by converting that JPG to PNG. The PNG
+            will be a perfect, lossless copy — of the already-degraded picture — and usually a much
+            bigger file. Converting changes the container, never the information you have left.
+          </>,
+        ],
+      },
+      {
+        heading: "JPG: the default for photographs",
+        body: [
+          <>
+            JPG dates to the early 1990s and is still the most widely accepted photo format in the
+            world. It splits the image into 8×8 blocks, converts each block into frequency components
+            with a discrete cosine transform, and discards the fine, high-frequency detail first —
+            roughly, the detail your eye is worst at seeing. It also typically stores colour at a
+            lower resolution than brightness (chroma subsampling), because eyes are far more
+            sensitive to brightness than to colour. The result is a quality slider: higher quality,
+            bigger file, less visible damage.
+          </>,
+          <>
+            Two limits follow from the design. First, JPG has no transparency at all. Save a logo
+            with a transparent background as JPG and the transparent area must become a solid colour,
+            usually white or black. Second, every re-save is a fresh round of lossy compression.
+            Editing and re-saving the same JPG again and again slowly degrades it, even at high
+            quality, because each save discards a little more. Keep an untouched original and export
+            JPG copies from it, rather than editing the JPG itself.
+          </>,
+          <>
+            The quality number deserves a warning: it is not a percentage, and it is not comparable
+            between formats or even between programs. Quality 80 in one encoder is not the same
+            picture, or the same file size, as quality 80 in another. Judge by looking at the result
+            at full size, not by the number. And when a form or portal demands an exact size limit —
+            a photo under 20 KB or 50 KB, as many Indian exam and job forms do — that is a
+            compression job, not a format choice: use an{" "}
+            <Link href="/tools/image-compressor/" className="text-primary underline">
+              image compressor that targets an exact KB size
+            </Link>{" "}
+            and check the result is still recognisable before you submit it.
+          </>,
+        ],
+      },
+      {
+        heading: "PNG: exact pixels and transparency",
+        body: [
+          <>
+            PNG was created in the mid-1990s as a patent-free replacement for GIF, and it is
+            lossless: it filters each row of pixels to make patterns easier to spot, then compresses
+            with DEFLATE, the same family of algorithm used in ZIP files. Because nothing is
+            discarded, text stays pixel-sharp, flat colours stay flat, and a screenshot looks exactly
+            like the screen it came from. PNG also carries a full alpha channel, so edges can be
+            partly transparent — that is what lets a logo sit cleanly on any background colour.
+          </>,
+          <>
+            The price shows up on photographs. With no detail allowed to be discarded and almost no
+            repeated patterns to exploit, a PNG photo is commonly many times larger than the same
+            photo as JPG, for no visible benefit. PNG is also an RGB format — it has no CMYK mode —
+            so it is not a print-production format, and while it supports up to 16 bits per colour
+            channel, which matters for careful editing work, everyday PNGs are 8-bit like JPG and
+            WebP.
+          </>,
+          <>
+            Use PNG when exactness is the point: screenshots you will zoom into, diagrams, logos,
+            icons, images with text, anything with transparency, and a master copy you plan to edit
+            repeatedly. Do not use it to send photographs — you are paying megabytes for pixels
+            nobody can see.
+          </>,
+        ],
+      },
+      {
+        heading: "WebP: both modes, smaller files, one catch",
+        body: [
+          <>
+            WebP is really two codecs under one extension. Lossy WebP, based on the VP8 video codec,
+            competes with JPG for photographs. Lossless WebP competes with PNG for graphics. Both
+            modes support transparency, and WebP supports animation as well, which neither JPG nor
+            ordinary PNG does. In effect it can do the jobs of JPG, PNG and GIF in one format.
+          </>,
+          <>
+            Google, which developed the format, reports that lossless WebP files are 26% smaller
+            than PNGs and lossy WebP files are 25–34% smaller than comparable JPGs at equivalent
+            quality, measured with the SSIM similarity index on its own test images. Those are
+            averages from the format&apos;s maker, not a promise for your file: a noisy photo and a
+            soft portrait will land in different places, and occasionally a WebP comes out larger
+            than its source, most often when an already-compressed image is stored losslessly. The
+            figures and the method are on{" "}
+            <a href="https://developers.google.cn/speed/webp?hl=en" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              Google&apos;s WebP page
+            </a>
+            .
+          </>,
+          <>
+            The catch is acceptance, not quality. Every current major browser displays WebP, so for
+            your own website it is usually the best default, ideally with a JPG or PNG fallback for
+            anything older. But the wider world is slower: some upload forms, older desktop
+            software, printers and messaging workflows still expect JPG or PNG and may reject a
+            .webp file outright. WebP is also limited to 8 bits per colour channel and to 16,383
+            pixels per side — irrelevant for everyday images, a real limit for archival or
+            print work. If you are sending a file to someone else or uploading it somewhere you do
+            not control, JPG and PNG remain the safe choices.
+          </>,
+        ],
+      },
+      {
+        heading: "Measured example: the same picture, three formats",
+        body: [
+          <>
+            Averages hide the mechanism, so here are two test images encoded for this guide with the
+            Pillow library. The first is a 1600×1200 photo-like image — smooth colour gradients with
+            fine detail and a little noise, the kind of content photographs are made of. Stored
+            uncompressed it would be 1600 × 1200 × 3 = 5,760,000 bytes, about 5.8 MB. The second is
+            a 1600×900 screenshot-like image: a flat background, a dark header bar and rows of
+            text-like bars. Both were saved as JPG, PNG and WebP at the settings shown.
+          </>,
+          <div key="measured-table-wrap" className="overflow-x-auto">
+            <table className="w-full border-collapse overflow-hidden rounded-xl text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="border border-outline-variant/60 p-3">File</th>
+                <th className="border border-outline-variant/60 p-3">Photo-like 1600×1200</th>
+                <th className="border border-outline-variant/60 p-3">Screenshot-like 1600×900</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className="border border-outline-variant/60 p-3">JPG, quality 80</td><td className="border border-outline-variant/60 p-3">198 KiB</td><td className="border border-outline-variant/60 p-3">121 KiB</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">JPG, quality 90</td><td className="border border-outline-variant/60 p-3">381 KiB</td><td className="border border-outline-variant/60 p-3">—</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">PNG (lossless)</td><td className="border border-outline-variant/60 p-3">2,688 KiB</td><td className="border border-outline-variant/60 p-3">7 KiB</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">WebP, quality 80 (lossy)</td><td className="border border-outline-variant/60 p-3">106 KiB</td><td className="border border-outline-variant/60 p-3">9 KiB</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">WebP, lossless</td><td className="border border-outline-variant/60 p-3">1,678 KiB</td><td className="border border-outline-variant/60 p-3">350 bytes</td></tr>
+            </tbody>
+            </table>
+          </div>,
+          <>
+            Read the two columns against each other, because they reverse. On the photo-like image,
+            PNG is about 13.6 times larger than JPG at quality 80 (2,688 ÷ 198) — lossless storage
+            of near-random detail is expensive — while lossy WebP is the smallest file in the table.
+            On the screenshot-like image, PNG is about 17 times smaller than JPG (121 ÷ 7): flat
+            colour and repeated bars are exactly what lossless compression eats, while JPG spends
+            bytes describing sharp edges it then smudges. Lossless WebP is smaller than PNG in both
+            columns, dramatically so on the flat graphic, because its prediction of flat areas is
+            stronger. These are synthetic images, so treat the exact numbers as an illustration of
+            the mechanism, not as a prediction for your photos — and note that the same quality
+            number, 80, does not mean the same quality in JPG and WebP, so the lossy rows are a size
+            comparison, not a quality verdict.
+          </>,
+          <>
+            One more number from the table: raising JPG quality from 80 to 90 nearly doubled the
+            photo-like file, 198 KiB to 381 KiB. The top of the quality slider is expensive. For
+            most sharing and web use, the visible difference between those two files is small; the
+            size difference is not.
+          </>,
+        ],
+      },
+      {
+        heading: "Converting between formats: what you gain and lose",
+        body: [
+          <>
+            PNG to JPG: the file usually gets much smaller, transparency is flattened onto a solid
+            background, and the conversion is lossy — fine for sending a photo, wrong for a logo you
+            need to place on coloured backgrounds later. JPG to PNG: the file gets bigger and the
+            quality does not improve at all, because the detail JPG discarded is already gone. It is
+            still the right move when a form demands PNG, or when you need to edit and re-save
+            repeatedly without further loss. Anything to WebP: smaller files for the web, in either
+            mode, provided the destination accepts it. WebP to JPG or PNG: the standard fix when a
+            form or program refuses WebP — convert to PNG to lose nothing further, or to JPG when
+            size matters more.
+          </>,
+          <>
+            Whatever direction you are going, convert from the best original you have, once. Chaining
+            conversions — JPG to PNG to JPG again — stacks lossy steps and can only make the picture
+            worse. Our{" "}
+            <Link href="/tools/image-converter/" className="text-primary underline">
+              image format converter
+            </Link>{" "}
+            handles JPG, PNG and WebP in the browser, so the file never leaves your device; check
+            the transparency and quality settings before you download, because those two choices
+            decide what the conversion costs you.
+          </>,
+          <>
+            Finally, format is only half of file size — dimensions are the other half. A 4000×3000
+            photo has 12,000,000 pixels; halving both sides to 2000×1500 leaves 3,000,000, a quarter
+            as many, and the file shrinks roughly in proportion at the same quality. If an image
+            will only ever be shown at 800 pixels wide, sending it at 4000 pixels wide wastes more
+            bytes than any format choice can save. Resize first, then pick the format.
+          </>,
+        ],
+      },
+      {
+        heading: "A 10-second decision checklist",
+        body: [
+          <>
+            Ask four questions in order. Does it need transparency? Then PNG, or WebP if the
+            destination is a website you control. Is it a screenshot, diagram, logo or anything with
+            text and sharp edges? PNG, or lossless WebP for the web. Is it a photograph for a
+            website? Lossy WebP with a JPG fallback. Is it a photograph for anywhere else — a form,
+            an email, a print shop, another person? JPG. And if the file is still too big after the
+            right format choice, shrink the dimensions before you crush the quality: fewer pixels
+            usually beats harsher compression, both for size and for how the result looks.
+          </>,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Which is better quality, JPG or PNG?",
+        answer:
+          "PNG, in the strict sense: it is lossless, so every pixel is stored exactly. JPG discards detail to make photographs much smaller. For a photo the discarded detail is usually invisible at quality 80–90, while a PNG of the same photo can be many times larger — in our measured example, 2,688 KiB against 198 KiB. For screenshots and text, PNG is both sharper and often smaller.",
+      },
+      {
+        question: "Is WebP better than JPG and PNG?",
+        answer:
+          "For websites, usually yes. Google reports lossy WebP files 25–34% smaller than comparable JPGs at equivalent quality, and lossless WebP 26% smaller than PNGs, and WebP supports transparency and animation in both modes. The catch is acceptance: all current major browsers support it, but some upload forms, older software and printers still expect JPG or PNG.",
+      },
+      {
+        question: "Does converting JPG to PNG improve quality?",
+        answer:
+          "No. JPG compression already discarded detail permanently, and converting to PNG only stores the degraded picture losslessly — the file gets bigger and the quality stays exactly where the JPG left it. Convert JPG to PNG when a form requires PNG or when you need to edit and re-save without further loss, not to recover quality.",
+      },
+      {
+        question: "Why did my transparent logo get a white background?",
+        answer:
+          "Because it was saved as JPG, and JPG has no transparency. The transparent area has to become a solid colour, usually white or black. Keep logos and cut-outs as PNG, or as WebP for a website, and only flatten to JPG when the background colour is fixed and known.",
+      },
+      {
+        question: "What JPG quality should I use?",
+        answer:
+          "Quality numbers are not percentages and are not comparable between programs, so judge by eye at full size. As a starting point, 80–90 suits most sharing and web use. In our measured example, raising quality from 80 to 90 nearly doubled the file (198 KiB to 381 KiB) for a small visible gain, so the top of the slider is rarely worth it.",
+      },
+      {
+        question: "Which format should I use for a photo upload with a KB limit?",
+        answer:
+          "JPG, almost always — it gives the smallest photographic file that every form accepts. If the photo is far larger than the limit, reduce its dimensions first, then compress to the target size and check faces and text are still clear before submitting. PNG photos are usually far too large for KB-limited forms, and many forms do not accept WebP.",
+      },
+    ],
+    related: ["image-converter", "image-compressor", "heic-to-jpg"],
+    pillar: { label: "All Media Tools", href: "/media/" },
   }
 ];
 

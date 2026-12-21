@@ -99,3 +99,109 @@ export function jsonToCsv(input: string, options: JsonToCsvOptions = DEFAULT_OPT
     columns,
   };
 }
+
+export interface CsvToJsonOptions {
+  delimiter: CsvDelimiter;
+}
+
+export interface CsvToJsonResult {
+  valid: boolean;
+  json?: string;
+  rows?: number;
+  columns?: string[];
+  error?: string;
+}
+
+/**
+ * Reverse direction: parse CSV (RFC 4180) into a pretty JSON array of
+ * objects. First row is the header row. Quoted fields may contain the
+ * delimiter, doubled quotes, and embedded newlines; rows may end in CRLF
+ * or LF. CSV carries no types, so every value stays a string. Missing
+ * cells become ""; a row with extra cells is an error naming the row.
+ */
+export function csvToJson(
+  input: string,
+  options: CsvToJsonOptions = { delimiter: "," }
+): CsvToJsonResult {
+  if (!input.trim()) {
+    return { valid: false, error: "Paste some CSV first." };
+  }
+  const { delimiter } = options;
+
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let inQuotes = false;
+  let fieldStarted = false;
+
+  const endField = () => {
+    row.push(field);
+    field = "";
+    fieldStarted = false;
+  };
+  const endRow = () => {
+    endField();
+    rows.push(row);
+    row = [];
+  };
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (input[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"' && !fieldStarted) {
+      inQuotes = true;
+      fieldStarted = true;
+    } else if (ch === delimiter) {
+      endField();
+    } else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && input[i + 1] === "\n") i++;
+      endRow();
+    } else {
+      field += ch;
+      fieldStarted = true;
+    }
+  }
+  if (inQuotes) {
+    return { valid: false, error: "Unterminated quoted field — check for a missing closing quote." };
+  }
+  if (fieldStarted || field !== "" || row.length > 0) endRow();
+
+  const dataRows = rows.filter((r) => !(r.length === 1 && r[0] === ""));
+  if (dataRows.length === 0) {
+    return { valid: false, error: "Paste some CSV first." };
+  }
+
+  const columns = dataRows[0];
+  const records: Record<string, string>[] = [];
+  for (let r = 1; r < dataRows.length; r++) {
+    const cells = dataRows[r];
+    if (cells.length > columns.length) {
+      return {
+        valid: false,
+        error: `Row ${r + 1} has ${cells.length} cells but the header row has ${columns.length} — extra cells cannot be mapped to a column.`,
+      };
+    }
+    const record: Record<string, string> = {};
+    columns.forEach((col, c) => {
+      record[col] = cells[c] ?? "";
+    });
+    records.push(record);
+  }
+
+  return {
+    valid: true,
+    json: JSON.stringify(records, null, 2),
+    rows: records.length,
+    columns,
+  };
+}

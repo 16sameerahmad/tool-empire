@@ -443,6 +443,106 @@
           "permanent": true
         },
         {
+          "source": "/tools/pdf-tools/compress-pdf",
+          "destination": "/tools/compress-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/compress-pdf/",
+          "destination": "/tools/compress-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/image-to-pdf",
+          "destination": "/tools/image-to-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/image-to-pdf/",
+          "destination": "/tools/image-to-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/jpg-to-pdf",
+          "destination": "/tools/jpg-to-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/jpg-to-pdf/",
+          "destination": "/tools/jpg-to-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/merge-pdf",
+          "destination": "/tools/merge-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/merge-pdf/",
+          "destination": "/tools/merge-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-image",
+          "destination": "/tools/pdf-to-image/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-image/",
+          "destination": "/tools/pdf-to-image/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-jpg",
+          "destination": "/tools/pdf-to-jpg/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-jpg/",
+          "destination": "/tools/pdf-to-jpg/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-word",
+          "destination": "/tools/pdf-to-word/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/pdf-to-word/",
+          "destination": "/tools/pdf-to-word/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/rotate-pdf",
+          "destination": "/tools/rotate-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/rotate-pdf/",
+          "destination": "/tools/rotate-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/split-pdf",
+          "destination": "/tools/split-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/pdf-tools/split-pdf/",
+          "destination": "/tools/split-pdf/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/cgpa-to-percentage-calculator",
+          "destination": "/calculators/cgpa-to-percentage/",
+          "permanent": true
+        },
+        {
+          "source": "/tools/cgpa-to-percentage-calculator/",
+          "destination": "/calculators/cgpa-to-percentage/",
+          "permanent": true
+        },
+        {
           "source": "/:path*",
           "has": [
                 {

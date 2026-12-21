@@ -61,3 +61,33 @@ export function renderMarkdown(markdown: string): string {
     })
     .join("\n");
 }
+
+export type MarkdownWordCount = { words: number; characters: number; readingMinutes: number };
+
+/**
+ * Count prose words in Markdown: fenced and inline code are excluded,
+ * link URLs are dropped (link text counts), and heading/list/quote
+ * markers are stripped. A word is a whitespace-separated token
+ * containing at least one letter or digit. Characters are counted on
+ * the same cleaned prose; reading time assumes 200 words per minute.
+ */
+export function countMarkdownWords(markdown: string): MarkdownWordCount {
+  if (!markdown) return { words: 0, characters: 0, readingMinutes: 0 };
+  const cleaned = markdown
+    .replace(/```[\s\S]*?(?:```|$)/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, "")
+    .replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm, " ")
+    .replace(/\*\*|__|~~/g, "")
+    .replace(/(^|\s)[*_]([^*_]+)[*_](?=\s|$|[.,!?;:])/g, "$1$2")
+    .trim();
+  const words = cleaned ? cleaned.split(/\s+/u).filter((t) => /[\p{L}\p{N}]/u.test(t)).length : 0;
+  return {
+    words,
+    characters: [...cleaned].length,
+    readingMinutes: words === 0 ? 0 : Math.ceil(words / 200),
+  };
+}

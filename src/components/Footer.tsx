@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/Brand";
-import { getToolsByCluster } from "@/lib/tools";
 
 const linkClass = "rounded font-body-sm text-body-sm text-tertiary-fixed-dim transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container";
 
@@ -50,14 +49,17 @@ const GUIDE_LINKS: { label: string; href: string }[] = [
   { label: "Calculate Age in Excel: 3 Formulas That Work", href: "/guides/calculate-age-in-excel/" },
 ];
 
-export function Footer() {
+export function Footer({ directory = false }: { directory?: boolean }) {
   const year = new Date().getFullYear();
   return (
     <footer className="relative w-full border-t border-white/5 bg-midnight pb-space-lg pt-space-xl text-white">
       {/* Blend the light content above into the midnight footer — no hard edge. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-surface to-transparent" />
       <div className="mx-auto max-w-shell px-6">
-        {/* Site directory — flagship tools per silo, on every page. */}
+        {/* Site directory — flagship tools per silo. Home + /tools/ only;
+            tool/guide/legal pages get the slim footer so boilerplate links
+            don't dilute page-level internal-link signals. */}
+        {directory ? (
         <nav aria-label="All tools directory" className="mb-space-xl border-b border-white/10 pb-space-lg">
           <h2 className="font-headline-sm text-headline-sm text-white">Browse All Tools</h2>
           <div className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -98,7 +100,8 @@ export function Footer() {
             </div>
           </div>
         </nav>
-        <div className="mb-space-xl grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-5">
+        ) : null}
+        <div className="mb-space-xl grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3 lg:col-span-2">
             <Logo />
             <p className="max-w-sm font-body-sm text-body-sm text-tertiary-fixed-dim">
@@ -117,26 +120,14 @@ export function Footer() {
               </a>
             </div>
           </div>
-          <nav aria-label="Calculators">
-            <h3 className="font-headline-sm text-headline-sm text-white">Calculators</h3>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <Link className={linkClass} href="/calculators/">
-                  All Calculators
-                </Link>
-              </li>
-              {getToolsByCluster("Calculators").map((tool) => (
-                <li key={tool.id}>
-                  <Link className={linkClass} href={tool.href}>
-                    {tool.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
           <nav aria-label="Tool Categories">
             <h3 className="font-headline-sm text-headline-sm text-white">Tool Categories</h3>
             <ul className="mt-3 space-y-2">
+              <li>
+                <Link className={linkClass} href="/calculators/">
+                  Calculators
+                </Link>
+              </li>
               <li>
                 <Link className={linkClass} href="/text/">
                   Text Tools

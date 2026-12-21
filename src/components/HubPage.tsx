@@ -126,7 +126,7 @@ export function DirectoryPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer directory />
     </>
   );
 }

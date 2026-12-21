@@ -3,6 +3,12 @@
     "framework": "nextjs",
     "redirects": [
         {
+          "source": "/:path*",
+          "has": [{ "type": "host", "value": "tulyrotools.vercel.app" }],
+          "destination": "https://tulyro.online/:path*",
+          "permanent": true
+        },
+        {
           "source": "/(.*)\\.(php|asp|aspx|jsp|env|git|cgi)$",
           "destination": "/404/",
           "permanent": false

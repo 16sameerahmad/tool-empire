@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
 import { bmi, bmiPrime, cmToFeetInches, feetInchesToCm, kgToLb, ponderalIndex, poundsToKg, validateHeightCm, validateWeightKg } from "@/tools/bmi/logic";
-import { emi } from "@/tools/emi/logic";
+import { emi, prepaymentImpact } from "@/tools/emi/logic";
 import { sip } from "@/tools/sip/logic";
 import { attendance, attendanceProjection } from "@/tools/attendance/logic";
 import { ppf } from "@/tools/ppf/logic";
@@ -16,10 +16,10 @@ import type { BarcodeFormat, BarcodeResult } from "@/tools/barcode-generator/log
 import { sleepOptions, type SleepMode } from "@/tools/sleep-calculator/logic";
 import { invoiceTotals, type InvoiceItem } from "@/tools/invoice/logic";
 import { styleText, type Style } from "@/tools/fancy-text/logic";
-import { decodeB64, encodeB64 } from "@/tools/base64/logic";
+import { decodeB64, encodeB64, encodeBytesToBase64 } from "@/tools/base64/logic";
 import { chunkText } from "@/tools/text-to-speech/logic";
 import { wordStats } from "@/tools/word-counter/logic";
-import { countMarkdownWords } from "@/tools/markdown-editor/logic";
+import { countMarkdownWords, replaceAll } from "@/tools/markdown-editor/logic";
 import { canAddMessage, type FakeMessage, validateMessage } from "@/tools/fake-text/logic";
 import {
   decodeDownscaled,
@@ -1744,6 +1744,8 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const [rate, setRate] = useState("");
   const [tenure, setTenure] = useState("");
   const [fee, setFee] = useState("");
+  const [prepay, setPrepay] = useState("");
+  const [prepayMonth, setPrepayMonth] = useState("");
   const [propertyTax, setPropertyTax] = useState("");
   const [insurance, setInsurance] = useState("");
   const [unit, setUnit] = useState(mortgage ? "Years" : "Months");
@@ -1754,6 +1756,8 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const error = result && "error" in result ? result.error : null;
   const valid = result && !("error" in result) ? result : null;
   const format = numberFormat(mortgage ? "en-US" : "en-IN", mortgage ? "USD" : "INR");
+  const prepayResult = !mortgage && valid && prepay !== "" && prepayMonth !== "" ? prepaymentImpact(Number(amount), Number(rate), months, Number(prepay), Number(prepayMonth)) : null;
+  const showPrepay = prepayResult !== null && prepayResult.interestSaved > 0;
   const symbol = mortgage ? "$" : "₹";
   const presets = mortgage ? [50000, 100000, 250000, 500000] : [500000, 1000000, 2500000, 5000000, 10000000];
   const presetLabel = (value: number) =>
@@ -1764,7 +1768,7 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const principalPct = Math.round(principalShare * 100);
   const copySummary = async () => {
     if (!valid) return;
-    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}.${valid.processingFee > 0 ? ` Processing fee: ${format.format(valid.processingFee)}. Total cost including fee: ${format.format(valid.totalCost)}.` : ""}${valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 ? ` Property tax: ${format.format(valid.monthlyPropertyTax)}/month. Homeowners insurance: ${format.format(valid.monthlyInsurance)}/month. Total monthly payment: ${format.format(valid.totalMonthlyPayment)}.` : ""} Estimate only; the lender's figure may differ slightly.`;
+    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}.${valid.processingFee > 0 ? ` Processing fee: ${format.format(valid.processingFee)}. Total cost including fee: ${format.format(valid.totalCost)}.` : ""}${valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 ? ` Property tax: ${format.format(valid.monthlyPropertyTax)}/month. Homeowners insurance: ${format.format(valid.monthlyInsurance)}/month. Total monthly payment: ${format.format(valid.totalMonthlyPayment)}.` : ""}${showPrepay && prepayResult ? ` One-time prepayment of ${format.format(Number(prepay))} after month ${prepayMonth}: loan ends month ${prepayResult.payoffMonth}, ${prepayResult.monthsSaved} months saved, interest saved ${format.format(prepayResult.interestSaved)} (EMI unchanged).` : ""} Estimate only; the lender's figure may differ slightly.`;
     try {
       await navigator.clipboard.writeText(text);
       trackEvent("calculator_copy_summary", { tool_id: mortgage ? "mortgage-calculator" : "emi-calculator" });
@@ -1893,6 +1897,24 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
               </div>
             </div>
           )}
+          {!mortgage && (
+            <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
+              <div className="flex items-center justify-between">
+                <label htmlFor="emi-prepay" className="font-display font-headline-sm text-headline-sm text-on-surface">
+                  One-time Prepayment (optional)
+                </label>
+                <span className="font-body-sm text-body-sm text-on-surface-variant">EMI unchanged — tenure shortens</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="relative flex flex-1 items-center">
+                  <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
+                  <input id="emi-prepay" type="number" min="0" value={prepay} onChange={(event) => setPrepay(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} placeholder="Prepayment amount" />
+                </div>
+                <label htmlFor="emi-prepay-month" className="sr-only">After month</label>
+                <input id="emi-prepay-month" type="number" min="1" value={prepayMonth} onChange={(event) => setPrepayMonth(event.target.value)} className={`${inputClass} mt-0 w-32 font-code-data`} placeholder="After month" />
+              </div>
+            </div>
+          )}
           {mortgage && (
             <>
               <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
@@ -2011,6 +2033,18 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                     <div className="rounded-lg bg-white/5 p-3">
                       <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Total Cost incl. Fee</span>
                       <span className="mt-0.5 block font-code-data text-base font-bold text-secondary-fixed">{format.format(valid.totalCost)}</span>
+                    </div>
+                  </div>
+                )}
+                {valid && showPrepay && prepayResult && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Payoff Month</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">Month {prepayResult.payoffMonth} ({prepayResult.monthsSaved} months saved)</span>
+                    </div>
+                    <div className="rounded-lg bg-white/5 p-3">
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Interest Saved</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-secondary-fixed">{format.format(prepayResult.interestSaved)}</span>
                     </div>
                   </div>
                 )}
@@ -2949,10 +2983,24 @@ function Base64Panel() {
   const [mode, setMode] = useState("Encode");
   const [alphabet, setAlphabet] = useState<"standard" | "urlSafe">("standard");
   const [input, setInput] = useState("");
+  const [fileBase64, setFileBase64] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileSize, setFileSize] = useState(0);
+  const [fileMime, setFileMime] = useState("");
+  const [asDataUrl, setAsDataUrl] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const result = input ? (mode === "Encode" ? encodeB64(input, { urlSafe: alphabet === "urlSafe" }) : decodeB64(input)) : "";
-  const output = typeof result === "string" ? result : "";
+  const textOutput = typeof result === "string" ? result : "";
+  const output = mode === "Encode" && fileBase64 ? (asDataUrl && fileMime ? `data:${fileMime};base64,${fileBase64}` : fileBase64) : textOutput;
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    setFileBase64(encodeBytesToBase64(bytes));
+    setFileName(file.name);
+    setFileSize(file.size);
+    setFileMime(file.type);
+  };
   const error = typeof result === "string" ? undefined : result.error;
   const inputBytes = new TextEncoder().encode(input).length;
   const outputBytes = new TextEncoder().encode(output).length;
@@ -3002,12 +3050,23 @@ function Base64Panel() {
             {input.length} chars • {inputBytes} bytes (UTF-8)
           </p>
         </div>
+        {mode === "Encode" ? (
+          <div>
+            <label htmlFor="b64-file" className={labelClass}>Or encode a file</label>
+            <input id="b64-file" type="file" onChange={(event) => void onFile(event.target.files?.[0])} className={inputClass} />
+            {fileName ? <p className="mt-2 font-body-sm text-body-sm text-on-surface-variant">{fileName} • {fileSize} bytes{fileSize > 5 * 1024 * 1024 ? " — files over 5 MB produce very long Base64 output that can be unwieldy to copy or embed." : ""}</p> : null}
+            <label className="mt-2 flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+              <input type="checkbox" checked={asDataUrl} onChange={(event) => setAsDataUrl(event.target.checked)} />
+              Include data-URL prefix (for embedding images in HTML/CSS)
+            </label>
+          </div>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={paste} className={secondaryButtonClass}>
             <Icon name="content_paste" className="h-4 w-4" />
             Paste
           </button>
-          <button type="button" onClick={() => setInput("")} className={secondaryButtonClass}>
+          <button type="button" onClick={() => { setInput(""); setFileBase64(""); setFileName(""); setFileSize(0); setFileMime(""); }} className={secondaryButtonClass}>
             <Icon name="delete_sweep" className="h-4 w-4" />
             Clear
           </button>
@@ -7113,6 +7172,12 @@ function IncomeTaxPanel() {
 }
 
 function PasswordGeneratorPanel() {
+  const [mode, setMode] = useState<"password" | "passphrase">("password");
+  const [wordCount, setWordCount] = useState(5);
+  const [separator, setSeparator] = useState("-");
+  const [capitalise, setCapitalise] = useState(false);
+  const [addNumber, setAddNumber] = useState(false);
+  const [entropyBits, setEntropyBits] = useState(0);
   const [length, setLength] = useState(16);
   const [uppercase, setUppercase] = useState(true);
   const [lowercase, setLowercase] = useState(true);
@@ -7123,18 +7188,15 @@ function PasswordGeneratorPanel() {
   const [copied, setCopied] = useState(false);
 
   const generate = useCallback(async () => {
-    const { generatePassword } = await import("@/tools/password-generator/logic");
-    const pw = generatePassword({
-      length,
-      uppercase,
-      lowercase,
-      numbers,
-      symbols,
-      excludeSimilar,
-    });
-    setPassword(pw);
+    const logic = await import("@/tools/password-generator/logic");
+    if (mode === "passphrase") {
+      setPassword(logic.generatePassphrase({ words: wordCount, separator, capitalise, addNumber }));
+      setEntropyBits(logic.passphraseEntropyBits(wordCount, addNumber));
+    } else {
+      setPassword(logic.generatePassword({ length, uppercase, lowercase, numbers, symbols, excludeSimilar }));
+    }
     setCopied(false);
-  }, [length, uppercase, lowercase, numbers, symbols, excludeSimilar]);
+  }, [mode, wordCount, separator, capitalise, addNumber, length, uppercase, lowercase, numbers, symbols, excludeSimilar]);
 
   useEffect(() => {
     void generate();
@@ -7152,6 +7214,10 @@ function PasswordGeneratorPanel() {
 
   return (
     <div className="space-y-6">
+      <div className="flex gap-2">
+        <button type="button" aria-pressed={mode === "password"} onClick={() => setMode("password")} className={mode === "password" ? buttonClass : secondaryButtonClass}>Password</button>
+        <button type="button" aria-pressed={mode === "passphrase"} onClick={() => setMode("passphrase")} className={mode === "passphrase" ? buttonClass : secondaryButtonClass}>Passphrase</button>
+      </div>
       <div className="relative">
         <input
           type="text"
@@ -7183,7 +7249,7 @@ function PasswordGeneratorPanel() {
       <div className="space-y-1">
         <div className="flex justify-between text-xs">
           <span>Strength: <strong className={strength.color}>{strength.label}</strong></span>
-          <span>Length: {length}</span>
+          <span>{mode === "passphrase" ? `${wordCount} words · ~${Math.round(entropyBits)} bits` : `Length: ${length}`}</span>
         </div>
         <div className="w-full bg-muted h-2 rounded-full overflow-hidden flex">
           <div
@@ -7193,6 +7259,37 @@ function PasswordGeneratorPanel() {
         </div>
       </div>
 
+      {mode === "passphrase" ? (
+        <div className="space-y-4 pt-2">
+          <div>
+            <label htmlFor="pw-words" className="text-sm font-medium flex justify-between">
+              <span>Words</span>
+              <span className="font-mono font-bold">{wordCount}</span>
+            </label>
+            <input id="pw-words" type="range" min={3} max={8} value={wordCount} onChange={(e) => setWordCount(Number(e.target.value))} className="w-full mt-2 accent-primary" />
+            <p className="text-xs text-muted-foreground mt-1">Each word adds 9 bits (512-word list). Use 7–8 words for important accounts.</p>
+          </div>
+          <div>
+            <label htmlFor="pw-separator" className="text-sm font-medium">Separator</label>
+            <select id="pw-separator" value={separator} onChange={(e) => setSeparator(e.target.value)} className={inputClass}>
+              <option value="-">Hyphen (-)</option>
+              <option value=".">Dot (.)</option>
+              <option value="_">Underscore (_)</option>
+              <option value=" ">Space</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+              <input type="checkbox" checked={capitalise} onChange={(e) => setCapitalise(e.target.checked)} className="rounded" />
+              Capitalise Each Word
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+              <input type="checkbox" checked={addNumber} onChange={(e) => setAddNumber(e.target.checked)} className="rounded" />
+              Add a Number (00–99)
+            </label>
+          </div>
+        </div>
+      ) : (
       <div className="space-y-4 pt-2">
         <div>
           <label htmlFor="pw-length" className="text-sm font-medium flex justify-between">
@@ -7258,6 +7355,7 @@ function PasswordGeneratorPanel() {
           </label>
         </div>
       </div>
+      )}
     </div>
   );
 }
@@ -8011,6 +8109,10 @@ function MarkdownEditorPanel() {
     "# Welcome to Tulyro Markdown Editor\n\nWrite on the left, see the live preview on the right!\n\n## Features\n- **100% Client-Side** — Zero server uploads\n- *Fast & Responsive* real-time parsing\n- Formats: code, quotes, and links\n\n```ts\nconst greeting = 'Hello, Developer!';\nconsole.log(greeting);\n```\n\n> Simple, private, and instantaneous.\n"
   );
   const [copiedHtml, setCopiedHtml] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [replaceText, setReplaceText] = useState("");
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [replacedCount, setReplacedCount] = useState<number | null>(null);
 
   const compile = (md: string) => {
     // Escape all HTML special chars to neutralize script tags and arbitrary markup
@@ -8040,6 +8142,12 @@ function MarkdownEditorPanel() {
 
   const html = compile(markdown);
   const stats = countMarkdownWords(markdown);
+
+  const handleReplaceAll = () => {
+    const result = replaceAll(markdown, findText, replaceText, { caseSensitive });
+    setMarkdown(result.text);
+    setReplacedCount(result.count);
+  };
 
   const handleCopyHtml = () => {
     navigator.clipboard.writeText(html);
@@ -8129,6 +8237,28 @@ function MarkdownEditorPanel() {
           <p className="mt-1 text-xs text-muted-foreground">
             {stats.words} {stats.words === 1 ? "word" : "words"} · {stats.characters} characters · {stats.readingMinutes} min read
           </p>
+          <div className="mt-3 space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="md-find" className={labelClass}>Find</label>
+                <input id="md-find" value={findText} onChange={(e) => { setFindText(e.target.value); setReplacedCount(null); }} className={inputClass} placeholder="Text to find" />
+              </div>
+              <div>
+                <label htmlFor="md-replace" className={labelClass}>Replace with</label>
+                <input id="md-replace" value={replaceText} onChange={(e) => { setReplaceText(e.target.value); setReplacedCount(null); }} className={inputClass} placeholder="Replacement text" />
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={handleReplaceAll} disabled={!findText} className={secondaryButtonClass}>Replace all</button>
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <input type="checkbox" checked={caseSensitive} onChange={(e) => setCaseSensitive(e.target.checked)} />
+                Match case
+              </label>
+              {replacedCount !== null && (
+                <span className="text-xs text-muted-foreground">{replacedCount} replaced</span>
+              )}
+            </div>
+          </div>
         </div>
         <div>
           <p className="block text-xs font-medium text-muted-foreground mb-1">Live Preview:</p>

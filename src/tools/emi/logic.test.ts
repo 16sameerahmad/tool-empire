@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emi } from "./logic";
+import { emi, prepaymentImpact } from "./logic";
 
 describe("emi", () => {
   it("calculates a standard loan", () => expect(emi(100000, 12, 12)).toMatchObject({ monthlyPayment: expect.closeTo(8884.878867834166, 10), totalPayment: expect.closeTo(106618.54641400999, 6), totalInterest: expect.closeTo(6618.54641400999, 6) }));
@@ -8,5 +8,7 @@ describe("emi", () => {
   it("adds annual property tax and insurance as monthly escrow without changing P&I", () => { const base = emi(300000, 6.5, 360); const withEscrow = emi(300000, 6.5, 360, 0, 3600, 1200); if ("error" in base || "error" in withEscrow) throw new Error("unexpected error"); expect(withEscrow.monthlyPayment).toBe(base.monthlyPayment); expect(withEscrow.monthlyPropertyTax).toBe(300); expect(withEscrow.monthlyInsurance).toBe(100); expect(withEscrow.totalMonthlyPayment).toBeCloseTo(base.monthlyPayment + 400, 6); expect(emi(300000, 6.5, 360, 0, 0, 0)).toEqual(base); });
   it("rejects negative property tax or insurance", () => { expect(emi(300000, 6.5, 360, 0, -1)).toEqual({ error: expect.stringContaining("Property tax") }); expect(emi(300000, 6.5, 360, 0, 0, -1)).toEqual({ error: expect.stringContaining("Homeowners insurance") }); });
   it("rejects a negative processing fee", () => expect(emi(100000, 12, 12, -1)).toEqual({ error: expect.stringContaining("Processing fee") }));
+  it("prepayment shortens tenure and saves interest (worked example)", () => { const r = prepaymentImpact(5000000, 8.5, 240, 100000, 12); expect(r.payoffMonth).toBe(229); expect(r.monthsSaved).toBe(11); expect(Math.abs(r.totalInterest - 5031614)).toBeLessThanOrEqual(2); expect(Math.abs(r.interestSaved - 382265)).toBeLessThanOrEqual(2); });
+  it("prepayment no-op for zero/invalid inputs returns base totals", () => { const base = prepaymentImpact(5000000, 8.5, 240, 0, 12); expect(base.payoffMonth).toBe(240); expect(base.monthsSaved).toBe(0); expect(Math.abs(base.totalInterest - 5413879)).toBeLessThanOrEqual(2); expect(base.interestSaved).toBe(0); expect(prepaymentImpact(5000000, 8.5, 240, 100000, 0)).toEqual(base); expect(prepaymentImpact(5000000, 8.5, 240, 100000, 240)).toEqual(base); expect(prepaymentImpact(5000000, 8.5, 240, -5, 12)).toEqual(base); });
   it("rejects invalid values and supports a large finite loan", () => { expect(emi(0, 12, 12)).toEqual({ error: expect.stringContaining("Loan amount") }); expect(emi(100000, 12, 601)).toEqual({ error: expect.stringContaining("Tenure") }); const result = emi(1_000_000_000_000, 12, 600); expect(result).not.toHaveProperty("error"); });
 });

@@ -91,3 +91,27 @@ export function countMarkdownWords(markdown: string): MarkdownWordCount {
     readingMinutes: words === 0 ? 0 : Math.ceil(words / 200),
   };
 }
+
+export type ReplaceAllResult = { text: string; count: number };
+
+/**
+ * Replace every literal occurrence of `find` with `replace`.
+ * `find` is never treated as a regex — metacharacters match literally.
+ * Case-insensitive by default; empty `find` is a no-op.
+ */
+export function replaceAll(
+  text: string,
+  find: string,
+  replace: string,
+  options?: { caseSensitive?: boolean }
+): ReplaceAllResult {
+  if (!find) return { text, count: 0 };
+  const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(escaped, options?.caseSensitive ? "g" : "gi");
+  let count = 0;
+  const result = text.replace(pattern, () => {
+    count += 1;
+    return replace;
+  });
+  return { text: result, count };
+}

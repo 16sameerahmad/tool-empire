@@ -1,7 +1,10 @@
 function bytesToBase64(bytes: Uint8Array): string {
   if (typeof Buffer !== "undefined") return Buffer.from(bytes).toString("base64");
   let binary = "";
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+  // Chunked so large files do not blow the call stack via spread/apply.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
   return btoa(binary);
 }
 
@@ -28,4 +31,10 @@ export function decodeB64(text: string): string | { error: string } {
   } catch {
     return { error: "The decoded data is not valid text (UTF-8)." };
   }
+}
+
+export function encodeBytesToBase64(bytes: Uint8Array, options?: { mimeType?: string; urlSafe?: boolean }): string {
+  const encoded = bytesToBase64(bytes);
+  const body = options?.urlSafe ? encoded.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : encoded;
+  return options?.mimeType ? `data:${options.mimeType};base64,${body}` : body;
 }

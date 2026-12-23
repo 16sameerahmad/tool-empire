@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { countMarkdownWords, renderMarkdown } from "./logic";
+import { countMarkdownWords, renderMarkdown, replaceAll } from "./logic";
 
 describe("Markdown Editor Logic", () => {
   it("renders headings, bold, italic, and lists", () => {
@@ -33,6 +33,22 @@ describe("Markdown Editor Logic", () => {
   it("excludes fenced and inline code, counts link text not its URL", () => {
     const md = "Read [the guide](https://example.com/some/long/path) now\n\n```ts\nconst hidden = words here;\n```\n\nUse `inline code` sparingly";
     expect(countMarkdownWords(md).words).toBe(6);
+  });
+
+  it("replaces all matches and reports the count", () => {
+    expect(replaceAll("cat cat cat", "cat", "dog")).toEqual({ text: "dog dog dog", count: 3 });
+    expect(replaceAll("nothing here", "cat", "dog")).toEqual({ text: "nothing here", count: 0 });
+  });
+
+  it("is case-insensitive by default, exact when caseSensitive", () => {
+    expect(replaceAll("Cat cat CAT", "cat", "dog")).toEqual({ text: "dog dog dog", count: 3 });
+    expect(replaceAll("Cat cat CAT", "cat", "dog", { caseSensitive: true })).toEqual({ text: "Cat dog CAT", count: 1 });
+  });
+
+  it("matches regex metacharacters literally and empty find is a no-op", () => {
+    expect(replaceAll("a.b a*b axb", ".", "!")).toEqual({ text: "a!b a*b axb", count: 1 });
+    expect(replaceAll("2*3 and 2x3", "*", "x")).toEqual({ text: "2x3 and 2x3", count: 1 });
+    expect(replaceAll("unchanged", "", "x")).toEqual({ text: "unchanged", count: 0 });
   });
 
   it("empty or code-only input counts zero", () => {

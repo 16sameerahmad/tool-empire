@@ -5985,7 +5985,248 @@ export const guides: Guide[] = [
     ],
     related: ["image-converter", "image-compressor", "heic-to-jpg"],
     pillar: { label: "All Media Tools", href: "/media/" },
-  }
+  },
+  {
+    slug: "how-gratuity-is-calculated-in-india",
+    title: "How Gratuity Is Calculated in India: The 15/26 Formula Explained",
+    seoTitle: "How Gratuity Is Calculated in India — 15/26 Formula | Tulyro",
+    seoDescription:
+      "Gratuity = (15 ÷ 26) × last-drawn Basic + DA × completed years. Worked examples, the 5-year rule, 6-month rounding, the ₹20 lakh cap and tax rules.",
+    href: "/guides/how-gratuity-is-calculated-in-india/",
+    intro: [
+      <>
+        Gratuity is a lump sum your employer pays you for long service when you leave — on
+        retirement, resignation or retrenchment. The amount is not negotiated case by case. For
+        most employees in India it comes from one statutory formula: gratuity = (15 ÷ 26) ×
+        last-drawn monthly Basic + Dearness Allowance × completed years of service. This guide
+        explains where each part of that formula comes from, who qualifies, and the three places
+        where people most often overestimate what they will receive: counting gross salary instead
+        of Basic + DA, miscounting the final partial year, and forgetting the ₹20 lakh cap.
+      </>,
+    ],
+    cta: { label: "Try the Gratuity Calculator", href: "/calculators/gratuity-calculator/" },
+    sections: [
+      {
+        heading: "The formula, piece by piece",
+        body: [
+          <>
+            The law grants 15 days of wages for every completed year of service. A month is counted
+            as 26 working days, not 30 or 31, which is where the fraction comes from: one year of
+            service earns 15/26 of one month of wages. That fraction is about 0.5769, so each
+            completed year is worth roughly 58% of one month of your last-drawn Basic + DA. Ten
+            completed years are therefore worth about 5.77 months of that salary, twenty years
+            about 11.54 months, before the cap described below is applied.
+          </>,
+          <>
+            Two details in that sentence do most of the work. First, it is your last-drawn salary
+            that counts, not an average over your career and not the salary you joined at. A raise
+            in your final year lifts the value of every year behind it, which is why gratuity
+            rewards staying through a pay revision. Second, only Basic pay plus Dearness Allowance
+            counts as wages for this purpose. House rent allowance, special allowance, bonuses and
+            most other components of a typical Indian pay slip are excluded, so two people with the
+            same cost to company can receive quite different gratuity if their salary structures
+            differ.
+          </>,
+          <>
+            Gratuity in India is governed by Section 53 of the Code on Social Security, 2020, in
+            force from 21 November 2025, which carried forward the 15-days-per-year formula from
+            the earlier Payment of Gratuity Act. You can read the statutory text on{" "}
+            <a href="https://indiankanoon.org/doc/37077486/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              Indian Kanoon
+            </a>
+            . The rest of this guide follows that section; where an employer pays more under its
+            own rules or a settlement, that extra amount is contractual, not statutory.
+          </>,
+        ],
+      },
+      {
+        heading: "Worked examples you can check",
+        body: [
+          <>
+            Take an employee whose last-drawn Basic + DA is ₹40,000 a month, with exactly 10
+            completed years of service. Gratuity = (15 ÷ 26) × ₹40,000 × 10 = ₹2,30,769.23. The same
+            arithmetic at other salary and service combinations looks like this — every figure
+            below is the formula above, computed directly:
+          </>,
+          <div key="gratuity-examples-table-wrap" className="overflow-x-auto">
+            <table className="w-full border-collapse overflow-hidden rounded-xl text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low">
+                <th className="border border-outline-variant/60 p-3">Last-drawn Basic + DA</th>
+                <th className="border border-outline-variant/60 p-3">Completed years</th>
+                <th className="border border-outline-variant/60 p-3">Gratuity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className="border border-outline-variant/60 p-3">₹25,000</td><td className="border border-outline-variant/60 p-3">6</td><td className="border border-outline-variant/60 p-3">₹86,538.46</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">₹30,000</td><td className="border border-outline-variant/60 p-3">7</td><td className="border border-outline-variant/60 p-3">₹1,21,153.85</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">₹40,000</td><td className="border border-outline-variant/60 p-3">10</td><td className="border border-outline-variant/60 p-3">₹2,30,769.23</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">₹60,000</td><td className="border border-outline-variant/60 p-3">13</td><td className="border border-outline-variant/60 p-3">₹4,50,000.00</td></tr>
+              <tr><td className="border border-outline-variant/60 p-3">₹80,000</td><td className="border border-outline-variant/60 p-3">20</td><td className="border border-outline-variant/60 p-3">₹9,23,076.92</td></tr>
+            </tbody>
+            </table>
+          </div>,
+          <>
+            Notice the ₹60,000 row: (15 ÷ 26) × ₹60,000 × 13 is exactly ₹4,50,000, because 13 years
+            cancels half the denominator. It is a handy sanity check for any online calculator,
+            including our own{" "}
+            <Link href="/calculators/gratuity-calculator/" className="text-primary underline">
+              gratuity calculator
+            </Link>
+            , which applies the same formula plus the rounding rule and cap covered next.
+          </>,
+        ],
+      },
+      {
+        heading: "Who qualifies: the five-year rule and its exceptions",
+        body: [
+          <>
+            The standard condition is five years of continuous service with the same employer.
+            Resign at four years and eleven months in the ordinary way and, subject to the rounding
+            rule below, there is no statutory gratuity at all — the benefit is deliberately a
+            long-service reward, and the five-year line is where many job switches quietly lose
+            money. Employers with ten or more employees are covered; the obligation is the
+            employer&apos;s, funded from its own resources or an insurance arrangement it maintains,
+            not deducted from your salary.
+          </>,
+          <>
+            There are exceptions. If service ends because of death or disablement, the five-year
+            condition does not apply and gratuity is payable for the service actually completed,
+            using the same formula. Fixed-term employees are also treated differently under the
+            Code: they qualify after one year, on a pro-rata basis, rather than waiting five. That
+            change matters in sectors where fixed-term contracts are common, because under the old
+            framing a two-year contract could end with no gratuity at all.
+          </>,
+        ],
+      },
+      {
+        heading: "The six-month rounding rule",
+        body: [
+          <>
+            Completed years are not counted by simply dropping the final partial year. Service of
+            six months or more in the final year counts as a full year; less than six months is
+            ignored. So 12 years and 8 months counts as 13 completed years, while 5 years and 4
+            months stays at 5. At a Basic + DA of ₹45,000, that second case gives (15 ÷ 26) ×
+            ₹45,000 × 5 = ₹1,29,807.69 — the extra four months add nothing.
+          </>,
+          <>
+            Rounding can also create eligibility, not just add a year. An employee who leaves after
+            4 years and 11 months has that final period rounded up to 5 completed years, crossing
+            the five-year threshold. At ₹50,000 Basic + DA the payout is (15 ÷ 26) × ₹50,000 × 5 =
+            ₹1,44,230.77. Leave a few months earlier, at 4 years and 5 months, and completed years
+            stay at 4 with nothing payable. If you are planning a resignation near either boundary,
+            the exact last working day is worth real money, and it is worth confirming how your
+            employer counts continuous service before you resign.
+          </>,
+        ],
+      },
+      {
+        heading: "What counts as wages — and the 50% floor",
+        body: [
+          <>
+            Because only Basic + DA counts, the structure of your pay slip matters as much as its
+            size. Suppose two employees each cost their company ₹1,00,000 a month. One has Basic +
+            DA of ₹40,000 and the rest in allowances; the other has Basic + DA of ₹50,000. After 10
+            completed years the first receives ₹2,30,769.23 and the second ₹2,88,461.54 — a
+            difference of ₹57,692.31 from structure alone. This is also why offers that load pay
+            into allowances rather than Basic quietly reduce gratuity, provident fund and several
+            other linked benefits at once.
+          </>,
+          <>
+            The Code limits how far that can go: wages for gratuity must be at least half of total
+            pay, and allowances above that half are added back into the wage figure. So an employer
+            cannot shrink the gratuity base to a token Basic while paying almost everything as
+            allowances. When you estimate your own payout, start from the Basic and DA lines of
+            your latest pay slip; if together they are well under half your total pay, the statutory
+            floor may raise the base above what the pay slip suggests.
+          </>,
+        ],
+      },
+      {
+        heading: "The ₹20 lakh cap and tax treatment",
+        body: [
+          <>
+            Statutory gratuity is capped at ₹20 lakh, however large the formula result. An employee
+            with last-drawn Basic + DA of ₹1,50,000 and 30 completed years computes to (15 ÷ 26) ×
+            ₹1,50,000 × 30 = ₹25,96,153.85, but the statutory payout is ₹20,00,000. The ceiling was
+            raised from ₹10 lakh in 2018 and the same ₹20 lakh figure carries forward under the
+            Code. An employer may still pay more under its own rules; that excess is a matter of
+            contract, and it is treated differently for tax.
+          </>,
+          <>
+            For private-sector employees, gratuity up to ₹20 lakh is exempt from income tax; for
+            government employees it is fully exempt. Anything above the exemption is taxed as salary
+            income in the year it is received. Because the payout cap and the exemption limit are
+            both ₹20 lakh, most employees pay no tax on gratuity at all. The exempt amount is still
+            reported in the tax return, so keep the employer&apos;s gratuity statement with your Form
+            16. If you do receive an amount above the exemption — for example under a more generous
+            company scheme — our{" "}
+            <Link href="/calculators/income-tax-calculator/" className="text-primary underline">
+              income tax calculator
+            </Link>{" "}
+            can show how the taxable part sits inside your overall salary income for that year.
+          </>,
+        ],
+      },
+      {
+        heading: "When it is paid, and what to do if it is not",
+        body: [
+          <>
+            The employer must pay within 30 days of the last working day. If payment is delayed or
+            refused, the employee — or, in the event of death, the nominee or legal heir — can apply
+            to the Controlling Authority, usually the Assistant Labour Commissioner for the area,
+            which can order payment with simple interest for the period of delay. Filing a
+            nomination with your employer while you are in service is a small step that prevents a
+            much larger one later: it directs the money to the person you intend without legal
+            formalities.
+          </>,
+          <>
+            Finally, keep gratuity separate in your mind from provident fund and pension. EPF is
+            accumulated savings — your contributions plus the employer&apos;s matching share, with
+            interest. Gratuity is an additional employer-funded benefit for long service. Receiving
+            one does not reduce the other, and neither is a substitute for the other when you
+            compare two job offers or plan a resignation date. Estimate gratuity from your Basic +
+            DA and completed years, check the rounding boundary, apply the cap, and you will be
+            within a few rupees of the statutory figure your employer should pay.
+          </>,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "How is gratuity calculated in India?",
+        answer:
+          "Gratuity = (15 ÷ 26) × last-drawn monthly Basic + DA × completed years of service. The 15 is the days of wages granted per completed year and 26 is the number of working days counted in a month. For example, ₹40,000 Basic + DA with 10 completed years gives (15 ÷ 26) × ₹40,000 × 10 = ₹2,30,769.23, subject to the ₹20 lakh cap.",
+      },
+      {
+        question: "Is gratuity calculated on basic salary or gross salary?",
+        answer:
+          "On Basic pay plus Dearness Allowance only, not gross salary or cost to company. HRA, special allowance and bonuses are excluded. Under the Code on Social Security, 2020, wages must also be at least half of total pay, so allowances above that half are added back into the gratuity base.",
+      },
+      {
+        question: "How many years of service are needed to get gratuity?",
+        answer:
+          "Five years of continuous service with the same employer, in the standard case. The condition is waived if service ends due to death or disablement, and fixed-term employees qualify after one year on a pro-rata basis. The six-month rounding rule can also push 4 years 11 months up to 5 completed years.",
+      },
+      {
+        question: "What is the 6-month rule in gratuity?",
+        answer:
+          "Service of six months or more in the final year counts as one full completed year; less than six months is ignored. So 12 years 8 months counts as 13 years, while 5 years 4 months stays at 5 years and the extra months add nothing to the payout.",
+      },
+      {
+        question: "What is the maximum gratuity amount in India?",
+        answer:
+          "The statutory payout is capped at ₹20 lakh. At ₹1,50,000 Basic + DA with 30 completed years the formula gives ₹25,96,153.85, but the amount payable under the statute is ₹20,00,000. An employer may pay more under its own rules, but that excess is contractual.",
+      },
+      {
+        question: "Is gratuity taxable in India?",
+        answer:
+          "Gratuity up to ₹20 lakh is tax-free for private-sector employees and fully exempt for government employees. Any amount above the exemption is taxed as salary income in the year received. Since the payout cap is also ₹20 lakh, most employees pay no tax on gratuity, though the exempt amount is still reported in the return.",
+      },
+    ],
+    related: ["gratuity-calculator", "income-tax-calculator", "percentage-calculator"],
+    pillar: { label: "All Calculators", href: "/calculators/" },
+  },
 ];
 
 export function getGuide(slug: string): Guide {

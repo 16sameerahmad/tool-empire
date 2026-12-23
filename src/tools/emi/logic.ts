@@ -22,3 +22,31 @@ export function emi(principal: number, annualRatePct: number, tenureMonths: numb
   const monthlyInsurance = annualInsurance / 12;
   return { monthlyPayment, totalPayment, totalInterest: totalPayment - principal, processingFee, totalCost: totalPayment + processingFee, monthlyPropertyTax, monthlyInsurance, totalMonthlyPayment: monthlyPayment + monthlyPropertyTax + monthlyInsurance };
 }
+
+export type PrepaymentImpact = { payoffMonth: number; monthsSaved: number; totalInterest: number; interestSaved: number };
+
+/**
+ * One-time prepayment, tenure-shortening mode: the EMI stays the same, the
+ * prepayment is applied to principal right after that month's EMI, and the
+ * loan simply ends earlier. Invalid prepayment inputs (amount <= 0, or
+ * afterMonth outside 1..months-1) are a no-op returning the base totals.
+ */
+export function prepaymentImpact(principal: number, annualRatePct: number, tenureMonths: number, prepayAmount: number, afterMonth: number): PrepaymentImpact {
+  if (validateEmi(principal, annualRatePct, tenureMonths)) return { payoffMonth: tenureMonths, monthsSaved: 0, totalInterest: 0, interestSaved: 0 };
+  const rate = annualRatePct / 12 / 100;
+  const monthlyPayment = rate === 0 ? principal / tenureMonths : principal * rate * (1 + rate) ** tenureMonths / ((1 + rate) ** tenureMonths - 1);
+  const baseInterest = monthlyPayment * tenureMonths - principal;
+  const validPrepay = Number.isFinite(prepayAmount) && prepayAmount > 0 && Number.isInteger(afterMonth) && afterMonth >= 1 && afterMonth <= tenureMonths - 1;
+  if (!validPrepay) return { payoffMonth: tenureMonths, monthsSaved: 0, totalInterest: baseInterest, interestSaved: 0 };
+  let balance = principal;
+  let totalInterest = 0;
+  let payoffMonth = tenureMonths;
+  for (let month = 1; month <= tenureMonths; month++) {
+    const interest = balance * rate;
+    totalInterest += interest;
+    balance -= Math.min(monthlyPayment - interest, balance);
+    if (month === afterMonth) balance = Math.max(0, balance - prepayAmount);
+    if (balance <= 1e-9) { payoffMonth = month; break; }
+  }
+  return { payoffMonth, monthsSaved: tenureMonths - payoffMonth, totalInterest, interestSaved: baseInterest - totalInterest };
+}

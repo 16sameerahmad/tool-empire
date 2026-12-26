@@ -27,6 +27,15 @@ describe("Case Converter Logic", () => {
     expect(toCamelCase("parse HTML response", {})).toBe("parseHtmlResponse");
   });
 
+  it("keeps non-English (Unicode) letters inside words", () => {
+    expect(toCamelCase("café au lait")).toBe("caféAuLait");
+    expect(toPascalCase("café au lait")).toBe("CaféAuLait");
+    expect(toSnakeCase("café au lait")).toBe("café_au_lait");
+    // Devanagari letters + combining marks survive joining intact.
+    expect(toCamelCase("नमस्ते दुनिया")).toBe("नमस्तेदुनिया");
+    expect(toCamelCase("mera नाम")).toBe("meraनाम");
+  });
+
   it("converts strings correctly to snake_case and kebab-case", () => {
     expect(toSnakeCase(sample)).toBe("hello_world_test_example");
     expect(toKebabCase(sample)).toBe("hello-world-test-example");

@@ -1,4 +1,4 @@
-export type WordStats = { words: number; characters: number; charactersWithoutSpaces: number; sentences: number; readingTime: string };
+export type WordStats = { words: number; characters: number; charactersWithoutSpaces: number; sentences: number; paragraphs: number; lines: number; readingTime: string };
 
 function graphemes(text: string): string[] {
   if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
@@ -20,5 +20,7 @@ export function wordStats(text: string): WordStats {
   const charactersWithoutSpaces = graphemes(text.replace(/\s/gu, "")).length;
   const seconds = Math.round(words / 200 * 60);
   const readingTime = seconds < 60 ? `${seconds} sec` : `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} sec` : ""}`;
-  return { words, characters, charactersWithoutSpaces, sentences: sentenceCount(text), readingTime };
+  const paragraphs = text.split(/\n\s*\n/u).filter((block) => block.trim()).length;
+  const lines = text === "" ? 0 : text.replace(/\r?\n$/u, "").split(/\r\n|\r|\n/u).length;
+  return { words, characters, charactersWithoutSpaces, sentences: sentenceCount(text), paragraphs, lines, readingTime };
 }

@@ -8,7 +8,7 @@ function isAcronym(word: string): boolean {
 
 export function toCamelCase(str: string, options?: CaseOptions): string {
   const words = str
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/);
   if (!words.length || words[0] === "") return "";
@@ -23,7 +23,7 @@ export function toCamelCase(str: string, options?: CaseOptions): string {
 
 export function toPascalCase(str: string, options?: CaseOptions): string {
   const words = str
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/);
   if (!words.length || words[0] === "") return "";
@@ -38,7 +38,7 @@ export function toPascalCase(str: string, options?: CaseOptions): string {
 
 export function toSnakeCase(str: string): string {
   return str
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
@@ -48,7 +48,7 @@ export function toSnakeCase(str: string): string {
 
 export function toKebabCase(str: string): string {
   return str
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)

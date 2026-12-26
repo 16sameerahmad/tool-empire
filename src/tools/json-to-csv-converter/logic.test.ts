@@ -40,6 +40,27 @@ describe("JSON to CSV Logic", () => {
     expect(r.csv).toBe('id,tags,meta\n1,"[""x"",""y""]","{""a"":1}"');
   });
 
+
+  it("flattens nested objects into dotted columns when flatten is on", () => {
+    const r = jsonToCsv('[{"a":{"b":1},"c":2},{"a":{"b":3,"d":4}}]', {
+      delimiter: ",",
+      includeHeader: true,
+      flatten: true,
+    });
+    expect(r.valid).toBe(true);
+    expect(r.columns).toEqual(["a.b", "c", "a.d"]);
+    expect(r.csv).toBe("a.b,c,a.d\n1,2,\n3,,4");
+  });
+
+  it("flatten off keeps nested JSON cells; arrays stay JSON cells when flattening", () => {
+    const input = '[{"id":1,"tags":["x","y"],"meta":{"a":1}}]';
+    const off = jsonToCsv(input, { delimiter: ",", includeHeader: true, flatten: false });
+    expect(off.csv).toBe('id,tags,meta\n1,"[""x"",""y""]","{""a"":1}"');
+    const on = jsonToCsv(input, { delimiter: ",", includeHeader: true, flatten: true });
+    expect(on.columns).toEqual(["id", "tags", "meta.a"]);
+    expect(on.csv).toBe('id,tags,meta.a\n1,"[""x"",""y""]",1');
+  });
+
   it("supports semicolon delimiter and header toggle", () => {
     const semi = jsonToCsv(SAMPLE, { delimiter: ";", includeHeader: true });
     expect(semi.csv).toBe("name;city;age\nAsha;Delhi;28\nRohan;Mumbai;31");

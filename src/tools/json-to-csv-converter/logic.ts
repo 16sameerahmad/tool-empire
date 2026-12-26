@@ -3,7 +3,9 @@
  *
  * Accepts a JSON array of objects, or a single object (wrapped in an array).
  * Headers are the union of object keys in first-seen order. Nested objects
- * and arrays are JSON-stringified into a single cell. Fields containing the
+ * and arrays are JSON-stringified into a single cell by default; with
+ * `flatten: true`, nested plain objects expand into dotted-path columns
+ * (address.city) while arrays stay JSON-text cells. Fields containing the
  * delimiter, a quote, or a line break are wrapped in double quotes and inner
  * quotes are doubled — the RFC 4180 rule Excel and Google Sheets expect.
  */
@@ -13,6 +15,7 @@ export type CsvDelimiter = "," | ";" | "\t";
 export interface JsonToCsvOptions {
   delimiter: CsvDelimiter;
   includeHeader: boolean;
+  flatten?: boolean;
 }
 
 export interface JsonToCsvResult {
@@ -43,6 +46,26 @@ function formatCell(value: unknown, delimiter: string): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
+function flattenRow(
+  row: Record<string, unknown>,
+  prefix: string,
+  out: Map<string, unknown>
+): void {
+  for (const [key, value] of Object.entries(row)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (
+      value !== null &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.keys(value).length > 0
+    ) {
+      flattenRow(value as Record<string, unknown>, path, out);
+    } else {
+      out.set(path, value);
+    }
+  }
+}
+
 export function jsonToCsv(input: string, options: JsonToCsvOptions = DEFAULT_OPTIONS): JsonToCsvResult {
   if (!input.trim()) {
     return { valid: false, error: "Paste some JSON first." };
@@ -60,22 +83,41 @@ export function jsonToCsv(input: string, options: JsonToCsvOptions = DEFAULT_OPT
     return { valid: false, error: "The JSON array is empty — nothing to convert." };
   }
 
-  const { delimiter, includeHeader } = options;
+  const { delimiter, includeHeader, flatten } = options;
   let columns: string[];
   let records: unknown[][];
 
   if (rows.every((row) => row !== null && typeof row === "object" && !Array.isArray(row))) {
-    const seen = new Set<string>();
-    columns = [];
-    for (const row of rows as Record<string, unknown>[]) {
-      for (const key of Object.keys(row)) {
-        if (!seen.has(key)) {
-          seen.add(key);
-          columns.push(key);
+    if (flatten) {
+      const flatRows = (rows as Record<string, unknown>[]).map((row) => {
+        const out = new Map<string, unknown>();
+        flattenRow(row, "", out);
+        return out;
+      });
+      const seen = new Set<string>();
+      columns = [];
+      for (const flat of flatRows) {
+        for (const key of flat.keys()) {
+          if (!seen.has(key)) {
+            seen.add(key);
+            columns.push(key);
+          }
         }
       }
+      records = flatRows.map((flat) => columns.map((col) => flat.get(col)));
+    } else {
+      const seen = new Set<string>();
+      columns = [];
+      for (const row of rows as Record<string, unknown>[]) {
+        for (const key of Object.keys(row)) {
+          if (!seen.has(key)) {
+            seen.add(key);
+            columns.push(key);
+          }
+        }
+      }
+      records = (rows as Record<string, unknown>[]).map((row) => columns.map((col) => row[col]));
     }
-    records = (rows as Record<string, unknown>[]).map((row) => columns.map((col) => row[col]));
   } else if (rows.every((row) => row === null || typeof row !== "object")) {
     columns = ["value"];
     records = rows.map((row) => [row]);

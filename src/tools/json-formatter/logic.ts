@@ -13,6 +13,7 @@ export interface JsonProcessResult {
   line?: number;
   charCount?: number;
   byteSize?: number;
+  duplicateKeys?: string[];
 }
 
 export interface JsonProcessOptions {
@@ -32,6 +33,52 @@ function sortKeysDeep(value: unknown): unknown {
     );
   }
   return value;
+}
+
+// Scan raw JSON text for duplicate keys within the same object. JSON.parse
+// silently keeps the last value, so this walks the text itself — string and
+// escape aware, nesting aware. Same key in sibling/nested objects is fine.
+// Returns each duplicated key name once, in first-duplicate order.
+export function findDuplicateKeys(input: string): string[] {
+  const duplicates: string[] = [];
+  type Frame = { kind: "object"; keys: Set<string>; expectingKey: boolean } | { kind: "array" };
+  const stack: Frame[] = [];
+  let i = 0;
+  while (i < input.length) {
+    const ch = input[i];
+    if (ch === '"') {
+      let j = i + 1;
+      while (j < input.length && input[j] !== '"') {
+        if (input[j] === "\\") j++;
+        j++;
+      }
+      const top = stack[stack.length - 1];
+      if (top?.kind === "object" && top.expectingKey) {
+        let key = input.slice(i + 1, j);
+        try { key = JSON.parse(input.slice(i, j + 1)) as string; } catch { /* keep raw */ }
+        if (top.keys.has(key) && !duplicates.includes(key)) duplicates.push(key);
+        top.keys.add(key);
+        top.expectingKey = false;
+      }
+      i = j + 1;
+    } else if (ch === "{") {
+      stack.push({ kind: "object", keys: new Set(), expectingKey: true });
+      i++;
+    } else if (ch === "[") {
+      stack.push({ kind: "array" });
+      i++;
+    } else if (ch === "}" || ch === "]") {
+      stack.pop();
+      i++;
+    } else if (ch === ",") {
+      const top = stack[stack.length - 1];
+      if (top?.kind === "object") top.expectingKey = true;
+      i++;
+    } else {
+      i++;
+    }
+  }
+  return duplicates;
 }
 
 export function processJson(
@@ -57,6 +104,7 @@ export function processJson(
       minified,
       charCount: formatted.length,
       byteSize,
+      duplicateKeys: findDuplicateKeys(input),
     };
   } catch (err) {
     const message = (err as Error).message;

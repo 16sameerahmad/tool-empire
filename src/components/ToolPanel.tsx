@@ -1746,17 +1746,19 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const [fee, setFee] = useState("");
   const [prepay, setPrepay] = useState("");
   const [prepayMonth, setPrepayMonth] = useState("");
+  const [prepayMode, setPrepayMode] = useState<"tenure" | "emi">("tenure");
   const [propertyTax, setPropertyTax] = useState("");
   const [insurance, setInsurance] = useState("");
+  const [pmi, setPmi] = useState("");
   const [unit, setUnit] = useState(mortgage ? "Years" : "Months");
   const [copied, setCopied] = useState(false);
   const hasValues = amount !== "" && rate !== "" && tenure !== "";
   const months = Number(tenure) * (unit === "Years" ? 12 : 1);
-  const result = hasValues ? emi(Number(amount), Number(rate), months, mortgage || fee === "" ? 0 : Number(fee), mortgage && propertyTax !== "" ? Number(propertyTax) : 0, mortgage && insurance !== "" ? Number(insurance) : 0) : null;
+  const result = hasValues ? emi(Number(amount), Number(rate), months, mortgage || fee === "" ? 0 : Number(fee), mortgage && propertyTax !== "" ? Number(propertyTax) : 0, mortgage && insurance !== "" ? Number(insurance) : 0, mortgage && pmi !== "" ? Number(pmi) : 0) : null;
   const error = result && "error" in result ? result.error : null;
   const valid = result && !("error" in result) ? result : null;
   const format = numberFormat(mortgage ? "en-US" : "en-IN", mortgage ? "USD" : "INR");
-  const prepayResult = !mortgage && valid && prepay !== "" && prepayMonth !== "" ? prepaymentImpact(Number(amount), Number(rate), months, Number(prepay), Number(prepayMonth)) : null;
+  const prepayResult = !mortgage && valid && prepay !== "" && prepayMonth !== "" ? prepaymentImpact(Number(amount), Number(rate), months, Number(prepay), Number(prepayMonth), prepayMode) : null;
   const showPrepay = prepayResult !== null && prepayResult.interestSaved > 0;
   const symbol = mortgage ? "$" : "₹";
   const presets = mortgage ? [50000, 100000, 250000, 500000] : [500000, 1000000, 2500000, 5000000, 10000000];
@@ -1768,7 +1770,7 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
   const principalPct = Math.round(principalShare * 100);
   const copySummary = async () => {
     if (!valid) return;
-    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}.${valid.processingFee > 0 ? ` Processing fee: ${format.format(valid.processingFee)}. Total cost including fee: ${format.format(valid.totalCost)}.` : ""}${valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 ? ` Property tax: ${format.format(valid.monthlyPropertyTax)}/month. Homeowners insurance: ${format.format(valid.monthlyInsurance)}/month. Total monthly payment: ${format.format(valid.totalMonthlyPayment)}.` : ""}${showPrepay && prepayResult ? ` One-time prepayment of ${format.format(Number(prepay))} after month ${prepayMonth}: loan ends month ${prepayResult.payoffMonth}, ${prepayResult.monthsSaved} months saved, interest saved ${format.format(prepayResult.interestSaved)} (EMI unchanged).` : ""} Estimate only; the lender's figure may differ slightly.`;
+    const text = `Monthly payment: ${format.format(valid.monthlyPayment)}. Total payment: ${format.format(valid.totalPayment)}. Total interest: ${format.format(valid.totalInterest)}.${valid.processingFee > 0 ? ` Processing fee: ${format.format(valid.processingFee)}. Total cost including fee: ${format.format(valid.totalCost)}.` : ""}${valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 || valid.monthlyPmi > 0 ? ` Property tax: ${format.format(valid.monthlyPropertyTax)}/month. Homeowners insurance: ${format.format(valid.monthlyInsurance)}/month.${valid.monthlyPmi > 0 ? ` PMI: ${format.format(valid.monthlyPmi)}/month.` : ""} Total monthly payment: ${format.format(valid.totalMonthlyPayment)}.` : ""}${showPrepay && prepayResult ? (prepayMode === "emi" ? ` One-time prepayment of ${format.format(Number(prepay))} after month ${prepayMonth}: tenure unchanged, new EMI ${format.format(prepayResult.newMonthlyPayment)}, interest saved ${format.format(prepayResult.interestSaved)}.` : ` One-time prepayment of ${format.format(Number(prepay))} after month ${prepayMonth}: loan ends month ${prepayResult.payoffMonth}, ${prepayResult.monthsSaved} months saved, interest saved ${format.format(prepayResult.interestSaved)} (EMI unchanged).`) : ""} Estimate only; the lender's figure may differ slightly.`;
     try {
       await navigator.clipboard.writeText(text);
       trackEvent("calculator_copy_summary", { tool_id: mortgage ? "mortgage-calculator" : "emi-calculator" });
@@ -1903,7 +1905,7 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                 <label htmlFor="emi-prepay" className="font-display font-headline-sm text-headline-sm text-on-surface">
                   One-time Prepayment (optional)
                 </label>
-                <span className="font-body-sm text-body-sm text-on-surface-variant">EMI unchanged — tenure shortens</span>
+                <span className="font-body-sm text-body-sm text-on-surface-variant">{prepayMode === "emi" ? "Tenure unchanged — EMI drops" : "EMI unchanged — tenure shortens"}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative flex flex-1 items-center">
@@ -1913,6 +1915,11 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                 <label htmlFor="emi-prepay-month" className="sr-only">After month</label>
                 <input id="emi-prepay-month" type="number" min="1" value={prepayMonth} onChange={(event) => setPrepayMonth(event.target.value)} className={`${inputClass} mt-0 w-32 font-code-data`} placeholder="After month" />
               </div>
+              <label htmlFor="emi-prepay-mode" className="sr-only">Prepayment mode</label>
+              <select id="emi-prepay-mode" value={prepayMode} onChange={(event) => setPrepayMode(event.target.value as "tenure" | "emi")} className={`${inputClass} mt-0`}>
+                <option value="tenure">Keep EMI, shorten tenure (saves more interest)</option>
+                <option value="emi">Keep tenure, lower EMI</option>
+              </select>
             </div>
           )}
           {mortgage && (
@@ -1939,6 +1946,18 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                 <div className="relative flex items-center">
                   <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
                   <input id="mortgage-insurance" type="number" min="0" value={insurance} onChange={(event) => setInsurance(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} />
+                </div>
+              </div>
+              <div className="space-y-2 rounded-xl bg-surface-container-low/50 p-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="mortgage-pmi" className="font-display font-headline-sm text-headline-sm text-on-surface">
+                    PMI (optional)
+                  </label>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">Per year — added monthly (÷ 12)</span>
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 font-code-data font-semibold text-on-surface-variant">{symbol}</span>
+                  <input id="mortgage-pmi" type="number" min="0" value={pmi} onChange={(event) => setPmi(event.target.value)} className={`${inputClass} mt-0 pl-8 font-code-data`} />
                 </div>
               </div>
             </>
@@ -2039,8 +2058,8 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                 {valid && showPrepay && prepayResult && (
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-lg bg-white/5 p-3">
-                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Payoff Month</span>
-                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">Month {prepayResult.payoffMonth} ({prepayResult.monthsSaved} months saved)</span>
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">{prepayMode === "emi" ? "New EMI" : "Payoff Month"}</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">{prepayMode === "emi" ? format.format(prepayResult.newMonthlyPayment) : `Month ${prepayResult.payoffMonth} (${prepayResult.monthsSaved} months saved)`}</span>
                     </div>
                     <div className="rounded-lg bg-white/5 p-3">
                       <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Interest Saved</span>
@@ -2048,11 +2067,11 @@ function EmiPanel({ mortgage = false }: { mortgage?: boolean }) {
                     </div>
                   </div>
                 )}
-                {valid && (valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0) && (
+                {valid && (valid.monthlyPropertyTax > 0 || valid.monthlyInsurance > 0 || valid.monthlyPmi > 0) && (
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-lg bg-white/5 p-3">
-                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Tax + Insurance / mo</span>
-                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">{format.format(valid.monthlyPropertyTax + valid.monthlyInsurance)}</span>
+                      <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">{valid.monthlyPmi > 0 ? "Tax + Insurance + PMI / mo" : "Tax + Insurance / mo"}</span>
+                      <span className="mt-0.5 block font-code-data text-base font-bold text-white">{format.format(valid.monthlyPropertyTax + valid.monthlyInsurance + valid.monthlyPmi)}</span>
                     </div>
                     <div className="rounded-lg bg-white/5 p-3">
                       <span className="block font-label-sm text-label-sm uppercase text-tertiary-fixed-dim">Total Monthly Payment</span>
@@ -2709,6 +2728,8 @@ function WordPanel() {
           ["Chars (All)", String(stats.characters), "With spaces"],
           ["Chars (Dense)", String(stats.charactersWithoutSpaces), "No whitespace"],
           ["Sentences", String(stats.sentences), "Approx. count"],
+          ["Paragraphs", String(stats.paragraphs), "Blank-line blocks"],
+          ["Lines", String(stats.lines), "Newline count"],
           ["Reading Time", stats.readingTime, "At 200 wpm"],
         ].map(([label, value, sub]) => (
           <div key={label} className="rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-card">
@@ -7553,6 +7574,7 @@ function JsonToCsvPanel() {
   const [error, setError] = useState<string | null>(null);
   const [delimiter, setDelimiter] = useState<"," | ";" | "\t">(",");
   const [includeHeader, setIncludeHeader] = useState(true);
+  const [flatten, setFlatten] = useState(false);
   const [direction, setDirection] = useState<"json-to-csv" | "csv-to-json">("json-to-csv");
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ rows?: number; columns?: string[] } | null>(null);
@@ -7572,7 +7594,7 @@ function JsonToCsvPanel() {
       }
       return;
     }
-    const r = jsonToCsv(input, { delimiter, includeHeader });
+    const r = jsonToCsv(input, { delimiter, includeHeader, flatten });
     if (r.valid) {
       setOutput(r.csv ?? "");
       setError(null);
@@ -7582,7 +7604,7 @@ function JsonToCsvPanel() {
       setOutput("");
       setStats(null);
     }
-  }, [input, delimiter, includeHeader, direction]);
+  }, [input, delimiter, includeHeader, flatten, direction]);
 
   const switchDirection = (next: "json-to-csv" | "csv-to-json") => {
     if (next === direction) return;
@@ -7652,6 +7674,16 @@ function JsonToCsvPanel() {
                 onChange={(e) => setIncludeHeader(e.target.checked)}
               />
               Header row
+            </label>
+          )}
+          {direction === "json-to-csv" && (
+            <label className="flex items-center gap-1.5 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={flatten}
+                onChange={(e) => setFlatten(e.target.checked)}
+              />
+              Flatten nested objects
             </label>
           )}
         </div>
@@ -7731,6 +7763,7 @@ function JsonFormatterPanel() {
   const [sortKeys, setSortKeys] = useState(false);
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ charCount?: number; byteSize?: number } | null>(null);
+  const [duplicateKeys, setDuplicateKeys] = useState<string[]>([]);
 
   const format = useCallback(async (min = false) => {
     const { processJson } = await import("@/tools/json-formatter/logic");
@@ -7739,10 +7772,12 @@ function JsonFormatterPanel() {
       setOutput(min ? (r.minified ?? "") : (r.formatted ?? ""));
       setError(null);
       setStats({ charCount: r.charCount, byteSize: r.byteSize });
+      setDuplicateKeys(r.duplicateKeys ?? []);
     } else {
       setError(r.error ?? "Invalid JSON");
       setOutput("");
       setStats(null);
+      setDuplicateKeys([]);
     }
   }, [input, indent, sortKeys]);
 
@@ -7819,6 +7854,13 @@ function JsonFormatterPanel() {
           </button>
         </div>
       </div>
+
+      {duplicateKeys.length > 0 && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-xs">
+          <span className="font-semibold text-amber-700">Duplicate keys found: {duplicateKeys.join(", ")}.</span>{" "}
+          JSON keeps only the last value for a repeated key, so earlier values were dropped from the output.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -7983,7 +8025,7 @@ function CaseConverterPanel() {
   const isAcronym = (w: string) => /^[A-Z]{2,}$/.test(w);
 
   const camel = input
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .map((w, i) => {
@@ -7994,7 +8036,7 @@ function CaseConverterPanel() {
     .join("");
 
   const pascal = input
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .map((w) =>
@@ -8005,7 +8047,7 @@ function CaseConverterPanel() {
     .join("");
 
   const snake = input
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
@@ -8013,7 +8055,7 @@ function CaseConverterPanel() {
     .join("_");
 
   const kebab = input
-    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
